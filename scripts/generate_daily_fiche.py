@@ -2,16 +2,17 @@
 """
 Atlas IUIS 2024 — Générateur quotidien automatisé (GitHub Actions)
 - Lit la prochaine IEI en attente dans scripts/queue.json
-- Génère la fiche complète (11 blocs + 2 schémas Mermaid) via Gemini API (avec Google Search grounding)
-- Indexe automatiquement dans la base Notion "Maladies IUIS 2024"
-- Génère automatiquement le quiz hebdomadaire (10 questions : 5 récentes + 5 rétrospectives) tous les 7 jours
-- Sauvegarde la fiche Markdown dans fiches/ et prépare fiches/latest_notification.txt
+- Génère une illustration médicale de physiopathologie via Gemini Image API (fiches/images/)
+- Génère la fiche complète en 11 blocs (illustration médicale en Section 4 + algorithme Mermaid en Section 8)
+- Indexe automatiquement dans la base Notion "Maladies IUIS 2024" avec bloc image natif
+- Génère automatiquement le quiz hebdomadaire (10 questions) tous les 7 jours
 """
 
+import base64
 import json
 import os
 import re
-import sys
+import subprocess
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -19,9 +20,11 @@ from datetime import datetime, timezone
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 NOTION_TOKEN = os.environ.get("NOTION_TOKEN", "").strip()
 DRY_RUN = os.environ.get("DRY_RUN", "false").lower() == "true"
+REPO_SLUG = os.environ.get("GITHUB_REPOSITORY", "f-bm/atlas-iuis")
 
 QUEUE_PATH = os.path.join(os.path.dirname(__file__), "queue.json")
 FICHES_DIR = os.path.join(os.path.dirname(__file__), "..", "fiches")
+IMAGES_DIR = os.path.join(FICHES_DIR, "images")
 
 
 def http_json(method, url, headers, payload=None, timeout=120):
@@ -35,7 +38,7 @@ def http_json(method, url, headers, payload=None, timeout=120):
         raise RuntimeError(f"HTTP {e.code} on {url}: {body}")
 
 
-def call_gemini(prompt):
+def call_gemini_text(prompt):
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY manquante.")
     models = ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.1-pro-preview"]
@@ -50,12 +53,68 @@ def call_gemini(prompt):
         try:
             res = http_json("POST", url, {"Content-Type": "application/json"}, payload, timeout=180)
             parts = res["candidates"][0]["content"]["parts"]
-            print(f"Modèle utilisé : {model}")
+            print(f"Modèle texte utilisé : {model}")
             return "".join(p.get("text", "") for p in parts).strip()
         except Exception as e:
-            print(f"Échec sur {model} : {e}")
+            print(f"Échec texte sur {model} : {e}")
             last_err = e
     raise last_err
+
+
+def generate_medical_illustration(item, out_path):
+    """Génère une illustration médicale scientifique (PNG) de la physiopathologie via Gemini Image API."""
+    if not GEMINI_API_KEY:
+        return False
+    prompt = (
+        f"Create a clean, publication-grade scientific medical illustration in the style of Nature Reviews Immunology "
+        f"or New England Journal of Medicine (NEJM), on a crisp white background, explaining the molecular and cellular "
+        f"pathophysiology of {item['name']} (gene: {item['gene']}, IUIS 2024 Table {item['table']}). "
+        f"Show the relevant immune cell(s), membrane receptors, intracellular signaling cascade, protein defect caused by "
+        f"the {item['gene']} mutation (highlighted with a clear red stop/blockage marker), and downstream immunological "
+        f"consequences. Use clean vector-like anatomical/cellular art, harmonious blue/teal/coral clinical palette, "
+        f"and concise, highly legible labels in French. Wide 16:9 layout, no watermarks, no cluttered text paragraphs."
+    )
+    image_models = [
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-image-preview",
+        "gemini-2.5-flash-image",
+    ]
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseModalities": ["IMAGE"]},
+    }
+    for model in image_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+        try:
+            res = http_json("POST", url, {"Content-Type": "application/json"}, payload, timeout=180)
+            for cand in res.get("candidates", []):
+                for part in cand.get("content", {}).get("parts", []):
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+                        with open(out_path, "wb") as f:
+                            f.write(base64.b64decode(inline["data"]))
+                        print(f"Illustration médicale générée via {model} : {out_path}")
+                        return True
+        except Exception as e:
+            print(f"Échec image sur {model} : {e}")
+    return False
+
+
+def publish_image_to_git(rel_image_path, item):
+    """Pousse l'image sur GitHub avant l'indexation Notion afin que son URL publique soit immédiatement valide."""
+    try:
+        subprocess.run(["git", "config", "user.name", "atlas-iuis-bot"], check=True)
+        subprocess.run(["git", "config", "user.email", "atlas-iuis-bot@users.noreply.github.com"], check=True)
+        subprocess.run(["git", "add", rel_image_path], check=True)
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
+        if diff.returncode != 0:
+            subprocess.run(["git", "commit", "-m", f"Atlas IUIS: Illustration médicale #{item['num']} ({item['gene']})"], check=True)
+            subprocess.run(["git", "push"], check=True)
+        return f"https://raw.githubusercontent.com/{REPO_SLUG}/main/{rel_image_path}"
+    except Exception as e:
+        print(f"Avertissement push image : {e}")
+        return f"https://raw.githubusercontent.com/{REPO_SLUG}/main/{rel_image_path}"
 
 
 # ==================== NOTION HELPERS ====================
@@ -131,6 +190,22 @@ def md_to_notion_blocks(md_text):
             blocks.append({"object": "block", "type": "divider", "divider": {}})
             i += 1
             continue
+
+        # Image Markdown -> bloc image natif Notion
+        img_m = re.match(r'^!\[([^\]]*)\]\((https?://[^)]+)\)$', stripped)
+        if img_m:
+            caption, img_url = img_m.group(1).strip(), img_m.group(2).strip()
+            img_block = {
+                "object": "block",
+                "type": "image",
+                "image": {"type": "external", "external": {"url": img_url}},
+            }
+            if caption:
+                img_block["image"]["caption"] = parse_rich_text(caption)
+            blocks.append(img_block)
+            i += 1
+            continue
+
         if stripped.startswith("```"):
             lang = stripped[3:].strip().lower() or "plain text"
             code_lines = []
@@ -245,25 +320,31 @@ def append_blocks_to_notion(page_id, blocks):
 
 # ==================== MAIN PIPELINE ====================
 
-def build_fiche_prompt(item):
+def build_fiche_prompt(item, image_url=None):
+    schema1_instruction = (
+        f"NE METS PAS de diagramme Mermaid dans la Section 4 : insère exactement cette ligne d'illustration médicale sur sa propre ligne :\n"
+        f"![Illustration médicale — Physiopathologie de {item['name']} ({item['gene']})]({image_url})"
+        if image_url
+        else "Décris clairement la cascade moléculaire et le site de blocage cellulaire (sans diagramme Mermaid)."
+    )
     return f"""Tu es un immunologiste clinicien expert rédigeant la Fiche #{item['num']} ({item['day']}, Semaine {item['week']}) du protocole **Atlas IUIS 2024**.
 
 Cible : **{item['name']}** (Gène : *{item['gene']}*, Table IUIS 2024 : **{item['table']}**).
 
 Utilise Google Search pour vérifier les données des registres (ESID, USIDNET, CEREDIH, PIDTC), les recommandations récentes et 4 à 5 publications majeures récentes (2022–2026) avec des **PMID ou PMCID exacts et vérifiés** (n'invente JAMAIS un PMID/PMCID/DOI).
 
-Rédige en **français médical rigoureux** la fiche complète au format Markdown avec **exactement les 11 blocs et 2 schémas Mermaid** :
+Rédige en **français médical rigoureux** la fiche complète au format Markdown avec **exactement les 11 blocs** :
 - `# Fiche #{item['num']} — {item['name']}`
 - Callout `> [!IMPORTANT]` avec Semaine {item['week']}, {item['day']}
 - `## 0. Carte d'identité IUIS 2024` (tableau Markdown)
 - `## 1. TL;DR (Synthèse exécutive)` (callout `> [!TIP]` de 6–8 lignes)
 - `## 2. Contexte historique`
 - `## 3. Épidémiologie & Données de registres`
-- `## 4. Physiopathologie, Génétique moléculaire & Schéma 1` (inclure un bloc ` ```mermaid ` `flowchart TD` détaillé)
+- `## 4. Physiopathologie, Génétique moléculaire & Illustration médicale` ({schema1_instruction})
 - `## 5. Présentation clinique, Pathogènes & Phénotype immunologique`
 - `## 6. Complications à long terme & Défis non résolus`
 - `## 7. Avenues thérapeutiques`
-- `## 8. Section pratique (Bedside, Guidelines & Schéma 2)` (inclure ` ```mermaid ` algorithme diagnostique/prise en charge, tableau Markdown de diagnostic différentiel, et 6 perles cliniques numérotées)
+- `## 8. Section pratique (Bedside, Guidelines & Schéma 2)` (inclure un bloc ` ```mermaid ` `flowchart TD` pour l'algorithme diagnostique et de prise en charge, un tableau Markdown de diagnostic différentiel, et 6 perles cliniques numérotées)
 - `## 9. Nouveautés & Littérature récente (2022–2026)`
 - `## 10. Références vérifiées`
 
@@ -301,9 +382,16 @@ def main():
     item = pending[0]
     print(f"Lancement Fiche #{item['num']} ({item['day']}) : {item['name']}")
 
-    fiche_md = call_gemini(build_fiche_prompt(item))
-    os.makedirs(FICHES_DIR, exist_ok=True)
     slug = re.sub(r'[^a-z0-9]+', '_', item['gene'].lower()).strip('_')
+    rel_img_path = f"fiches/images/schema1_{item['num']}_{slug}.png"
+    abs_img_path = os.path.join(IMAGES_DIR, f"schema1_{item['num']}_{slug}.png")
+
+    image_url = None
+    if generate_medical_illustration(item, abs_img_path):
+        image_url = publish_image_to_git(rel_img_path, item)
+
+    fiche_md = call_gemini_text(build_fiche_prompt(item, image_url=image_url))
+    os.makedirs(FICHES_DIR, exist_ok=True)
     md_filename = f"fiche_{item['num']}_{slug}.md"
     md_path = os.path.join(FICHES_DIR, md_filename)
     with open(md_path, "w", encoding="utf-8") as f:
@@ -330,11 +418,10 @@ def main():
     item["status"] = "done"
     item["completed_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    # Vérifier si la semaine de cet item est complète (7 items done dans cette semaine)
     week_items = [x for x in queue["items"] if x["week"] == item["week"]]
     if all(x["status"] == "done" for x in week_items):
         past_items = [x for x in queue["items"] if x["week"] < item["week"] and x["status"] == "done"]
-        quiz_md = call_gemini(build_quiz_prompt(week_items, past_items))
+        quiz_md = call_gemini_text(build_quiz_prompt(week_items, past_items))
         quiz_path = os.path.join(FICHES_DIR, f"quiz_semaine_{item['week']}.md")
         with open(quiz_path, "w", encoding="utf-8") as f:
             f.write(quiz_md)
