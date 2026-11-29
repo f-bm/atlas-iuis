@@ -1,5 +1,5 @@
 Nouvelle fiche Atlas IUIS 2024 disponible !
 
-Fiche #012 (J12, Semaine 2) : Syndrome PI3Kδ activé (APDS1 / APDS2) (PIK3CD)
-Table IUIS : III.3
-Lien Notion : https://app.notion.com/p/PIK3CD-mutation-GOF-APDS1-PIK3CD-GOF-41e2756291a0813cb812d508417e70a4
+Fiche #013 (J13, Semaine 2) : Déficit sélectif en IgA (SIgAD) (Polygénique)
+Table IUIS : III.4
+Lien Notion : https://app.notion.com/p/Selective-IgA-deficiency-41e2756291a081ddb238dbc108b01bb4

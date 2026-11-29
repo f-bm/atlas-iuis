@@ -140,7 +140,8 @@
       "gene": "Polygénique",
       "table": "III.4",
       "notion_search": "Selective IgA",
-      "status": "pending"
+      "status": "done",
+      "completed_at": "2026-11-29"
     },
     {
       "num": "014",
