@@ -153,6 +153,76 @@
       "notion_search": "MEFV",
       "status": "done",
       "completed_at": "2026-11-30"
+    },
+    {
+      "num": "015",
+      "week": 3,
+      "day": "J15",
+      "name": "Syndrome VEXAS",
+      "gene": "UBA1",
+      "table": "X.1",
+      "notion_search": "UBA1",
+      "status": "pending"
+    },
+    {
+      "num": "016",
+      "week": 3,
+      "day": "J16",
+      "name": "Angiœdème héréditaire",
+      "gene": "SERPING1",
+      "table": "VIII.1",
+      "notion_search": "SERPING1",
+      "status": "pending"
+    },
+    {
+      "num": "017",
+      "week": 3,
+      "day": "J17",
+      "name": "Haploinsuffisance CTLA-4 & Déficit en LRBA",
+      "gene": "CTLA4",
+      "table": "IV.3",
+      "notion_search": "CTLA4",
+      "status": "pending"
+    },
+    {
+      "num": "018",
+      "week": 3,
+      "day": "J18",
+      "name": "STAT1 gain de fonction",
+      "gene": "STAT1",
+      "table": "VI.5",
+      "notion_search": "STAT1",
+      "status": "pending"
+    },
+    {
+      "num": "019",
+      "week": 3,
+      "day": "J19",
+      "name": "Déficit en GATA2",
+      "gene": "GATA2",
+      "table": "IX.1",
+      "notion_search": "GATA2",
+      "status": "pending"
+    },
+    {
+      "num": "020",
+      "week": 3,
+      "day": "J20",
+      "name": "ALPS-FAS",
+      "gene": "FAS",
+      "table": "IV.4",
+      "notion_search": "FAS",
+      "status": "pending"
+    },
+    {
+      "num": "021",
+      "week": 3,
+      "day": "J21",
+      "name": "Syndrome IPEX",
+      "gene": "FOXP3",
+      "table": "IV.3",
+      "notion_search": "FOXP3",
+      "status": "pending"
     }
   ]
 }

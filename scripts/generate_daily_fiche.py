@@ -41,7 +41,14 @@ def http_json(method, url, headers, payload=None, timeout=120):
 def call_gemini_text(prompt):
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY manquante.")
-    models = ["gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.8-flash", "gemini-3.1-pro-preview"]
+    models = [
+        "neon",
+        "carbon",
+        "gemini-pro-latest",
+        "gemini-flash-latest",
+        "gemini-3.8-flash",
+        "gemini-3.1-flash-lite",
+    ]
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"google_search": {}}],
@@ -322,31 +329,43 @@ def append_blocks_to_notion(page_id, blocks):
 
 def build_fiche_prompt(item, image_url=None):
     schema1_instruction = (
-        f"NE METS PAS de diagramme Mermaid dans la Section 4 : insère exactement cette ligne d'illustration médicale sur sa propre ligne :\n"
+        f"NE METS PAS de diagramme Mermaid dans la Section 4 : insère exactement cette ligne d'illustration médicale sur sa propre ligne, suivie d'une légende sourcée (`[N]`) :\n"
         f"![Illustration médicale — Physiopathologie de {item['name']} ({item['gene']})]({image_url})"
         if image_url
-        else "Décris clairement la cascade moléculaire et le site de blocage cellulaire (sans diagramme Mermaid)."
+        else "Décris clairement la cascade moléculaire et le site de blocage cellulaire (sans diagramme Mermaid), intégralement sourcée (`[N]`)."
     )
     return f"""Tu es un immunologiste clinicien expert rédigeant la Fiche #{item['num']} ({item['day']}, Semaine {item['week']}) du protocole **Atlas IUIS 2024**.
 
 Cible : **{item['name']}** (Gène : *{item['gene']}*, Table IUIS 2024 : **{item['table']}**).
 
-Utilise Google Search pour vérifier les données des registres (ESID, USIDNET, CEREDIH, PIDTC), les recommandations récentes et 4 à 5 publications majeures récentes (2022–2026) avec des **PMID ou PMCID exacts et vérifiés** (n'invente JAMAIS un PMID/PMCID/DOI).
+Utilise Google Search pour vérifier les données des registres (ESID, USIDNET, IPINet, CEREDIH, PIDTC), la classification IUIS 2024 (Poli MC et al., *J Hum Immun* 2025 ; PMID: 41608114 / PMCID: PMC12829761), les recommandations récentes (ESID, AAAAI/ACAAI, PNDS) et 4 à 5 publications majeures récentes (2022–2026).
 
-Rédige en **français médical rigoureux** la fiche complète au format Markdown avec **exactement les 11 blocs** :
+### RÈGLES STRICTES DE TRAÇABILITÉ BIBLIOGRAPHIQUE (FORMAT VANCOUVER NUMÉROTÉ)
+1. **Couverture intégrale (Blocs 0 à 9 + tableaux et légendes)** : **chaque information factuelle** mentionnée dans la fiche — chiffre épidémiologique ou de registre, jalon historique, mécanisme moléculaire, variant génétique, fréquence clinique, critère diagnostique, biomarqueur, posologie, recommandation de prise en charge, résultat d'essai clinique ou nouveauté — **DOIT** comporter un renvoi bibliographique inline au format **Vancouver numéroté** (`[1]`, `[2, 3]`, `[4–6]`), **y compris dans les tableaux Markdown et les légendes des schémas/illustrations**.
+2. **Identifiants vérifiés & zéro invention** : **n'invente JAMAIS** une référence, un auteur, un titre ou un identifiant (`PMID`, `PMCID`, `DOI`, `NCT`, URL). Chaque source citée doit avoir été vérifiée via Google Search et comporter ses identifiants exacts vérifiés (`PMID` / `PMCID` / `DOI` / `NCT` / URL officielle de guideline ou base de référence OMIM/IUIS/ClinVar/LOVD).
+3. **Correspondance bijective stricte (1 pour 1) & zéro référence orpheline** :
+   - Numérotation continue (`[1]` à `[K]`) dans l'ordre exact de première apparition dans le texte.
+   - Tout renvoi `[N]` présent dans les Blocs 0 à 9 doit correspondre exactement à l'entrée `N.` de la section `## 10. Bibliographie complète`.
+   - Toute entrée de la section `## 10. Bibliographie complète` doit être citée au moins une fois dans les Blocs 0 à 9 (**zéro référence orpheline**).
+4. **Audit final obligatoire avant de répondre** : relis l'ensemble de la fiche pour vérifier qu'aucun paragraphe factuel, chiffre, tableau ou légende ne manque de citation `[N]` et que la bijection texte ↔ bibliographie est 100 % exacte.
+
+Rédige en **français médical rigoureux** (gènes HGNC en italique) la fiche complète au format Markdown avec **exactement les 11 blocs** :
 - `# Fiche #{item['num']} — {item['name']}`
-- Callout `> [!IMPORTANT]` avec Semaine {item['week']}, {item['day']}
-- `## 0. Carte d'identité IUIS 2024` (tableau Markdown)
-- `## 1. TL;DR (Synthèse exécutive)` (callout `> [!TIP]` de 6–8 lignes)
-- `## 2. Contexte historique`
-- `## 3. Épidémiologie & Données de registres`
+- Callout `> [!IMPORTANT]` avec Semaine {item['week']}, {item['day']} et Table IUIS {item['table']}
+- `## 0. Carte d'identité IUIS 2024` (tableau Markdown sourcé `[1]` : Table, Sous-table, Gène(s), Locus, Transmission, OMIM, Rang de priorité)
+- `## 1. TL;DR (Synthèse exécutive)` (callout `> [!TIP]` de 6–8 lignes, sourcé `[N]`)
+- `## 2. Contexte historique` (chaque jalon sourcé `[N]`)
+- `## 3. Épidémiologie & Données de registres` (chaque chiffre rattaché à sa source `[N]`)
 - `## 4. Physiopathologie, Génétique moléculaire & Illustration médicale` ({schema1_instruction})
-- `## 5. Présentation clinique, Pathogènes & Phénotype immunologique`
-- `## 6. Complications à long terme & Défis non résolus`
-- `## 7. Avenues thérapeutiques`
-- `## 8. Section pratique (Bedside, Guidelines & Schéma 2)` (inclure un bloc ` ```mermaid ` `flowchart TD` pour l'algorithme diagnostique et de prise en charge, un tableau Markdown de diagnostic différentiel, et 6 perles cliniques numérotées)
-- `## 9. Nouveautés & Littérature récente (2022–2026)`
-- `## 10. Références vérifiées`
+- `## 5. Présentation clinique, Pathogènes & Phénotype immunologique` (chaque fréquence et biomarqueur sourcé `[N]`)
+- `## 6. Complications à long terme & Défis non résolus` (chaque prévalence/risque sourcé `[N]`)
+- `## 7. Avenues thérapeutiques` (chaque posologie, objectif biologique, cohorte HSCT et essai clinique sourcé `[N]`)
+- `## 8. Section pratique (Bedside, Guidelines & Schéma 2)` (inclure les critères diagnostiques & suivi sourcés `[N]`, un bloc ` ```mermaid ` `flowchart TD` pour l'algorithme diagnostique et de prise en charge, un tableau Markdown de diagnostic différentiel avec citations `[N]`, et 6 à 8 perles cliniques numérotées sourcées `[N]`)
+- `## 9. Nouveautés & Littérature récente (2022–2026)` (4 à 5 publications majeures synthétisées avec chiffres clés et renvois `[N]`)
+- `## 10. Bibliographie complète` — liste numérotée `1.`, `2.`, ..., `K.` dans l'ordre exact d'apparition au **format Vancouver enrichi** :
+  - Articles scientifiques : `N. Auteur1, Auteur2, Auteur3, et al. Titre complet. *Revue*. Année;Vol(Num):Pages. PMID: XXXXXXXX | PMCID: PMCXXXXXXX | DOI: 10.xxxx/...`
+  - Essais cliniques : `N. Titre de l'étude. ClinicalTrials.gov Identifier: NCTXXXXXXXX (Phase, statut, année). URL`
+  - Guidelines / Registres / Bases : `N. Organisme/Auteurs. Titre du référentiel ou de la base (IUIS, ESID, AAAAI/ACAAI, PNDS, OMIM, ClinVar/LOVD). Année. DOI ou URL officielle.`
 
 Ne mets aucun commentaire avant ou après le Markdown."""
 
@@ -360,6 +379,11 @@ Génère exactement **10 questions QCM** (vignettes cliniques, pièges diagnosti
 - **5 questions** sur les IEI de cette semaine : {recent_str}
 - **5 questions rétrospectives** (répétition espacée) sur : {past_str}
 
+### RÈGLES STRICTES DE CITATIONS VANCOUVER NUMÉROTÉES `[N]`
+- Chaque explication de réponse (et chaque chiffre, critère, posologie ou mécanisme clé cité) **DOIT** comporter des renvois bibliographiques inline au format Vancouver numéroté (`[1]`, `[2, 3]`).
+- Utilise Google Search pour vérifier tous les identifiants (`PMID` / `PMCID` / `DOI` / `NCT` / URL officielle) ; **n'invente JAMAIS** de référence ni d'identifiant.
+- Correspondance bijective stricte 1 pour 1 entre les renvois `[N]` du quiz (numérotés dans l'ordre de première apparition) et la section finale `## Bibliographie complète` (**zéro référence orpheline**).
+
 Format strict pour chaque question :
 ### Question N — [Sujet]
 Énoncé de la vignette clinique...
@@ -367,7 +391,11 @@ Format strict pour chaque question :
 - B) ...
 - C) ...
 - D) ...
-**Réponse correcte : X** — Explication détaillée en 3–4 lignes."""
+**Réponse correcte : X** — Explication détaillée en 3–4 lignes avec citations Vancouver `[N]`.
+
+Termine par :
+## Bibliographie complète
+Liste numérotée `1.` à `K.` au **format Vancouver enrichi** (`Auteurs. Titre. *Revue*. Année;Vol(Num):Pages. PMID: ... | PMCID: ... | DOI: ...`)."""
 
 
 def main():
