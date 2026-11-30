@@ -151,7 +151,8 @@
       "gene": "MEFV",
       "table": "VII.1",
       "notion_search": "MEFV",
-      "status": "pending"
+      "status": "done",
+      "completed_at": "2026-11-30"
     }
   ]
 }
