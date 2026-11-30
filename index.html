@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas IUIS 2024 — Erreurs Innées de l'Immunité</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
   <style>
     .tab-active {
       background-color: var(--primary);
@@ -38,6 +39,37 @@
       color: var(--muted-foreground);
       border: 1px solid var(--border);
     }
+    /* Reading status badges & controls */
+    .read-badge-unread {
+      background-color: var(--secondary);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+    .read-badge-unread:hover {
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+    .read-badge-reading {
+      background-color: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .read-badge-read {
+      background-color: color-mix(in srgb, var(--success) 16%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+    }
+    .read-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .read-dot-unread { background-color: var(--muted-foreground); opacity: 0.45; }
+    .read-dot-reading { background-color: var(--warning); }
+    .read-dot-read { background-color: var(--success); }
+
     .tldr-box {
       background-color: color-mix(in srgb, var(--primary) 7%, var(--card));
       border-left: 3px solid var(--primary);
@@ -66,6 +98,193 @@
       background-color: color-mix(in srgb, var(--error) 12%, var(--card)) !important;
     }
     .scroll-smooth { scroll-behavior: smooth; }
+
+    /* Dynamic Markdown Reader Styles */
+    .md-prose h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--foreground);
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.35rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      scroll-margin-top: 6.5rem;
+    }
+    .md-prose h3 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--foreground);
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+    }
+    .md-prose h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-top: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+    .md-prose p {
+      margin-bottom: 0.75rem;
+      color: var(--foreground);
+      line-height: 1.65;
+    }
+    .md-prose ul {
+      list-style-type: disc;
+      padding-left: 1.35rem;
+      margin-bottom: 0.85rem;
+    }
+    .md-prose ol {
+      list-style-type: decimal;
+      padding-left: 1.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .md-prose li {
+      margin-bottom: 0.4rem;
+      color: var(--foreground);
+      line-height: 1.6;
+    }
+    .md-prose hr {
+      border: 0;
+      border-top: 1px solid var(--card-border);
+      margin: 1.25rem 0;
+    }
+    .md-prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+      background-color: var(--secondary);
+      color: var(--foreground);
+    }
+    .md-prose a:not(.cite-link) {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .md-callout {
+      border-radius: 0 0.6rem 0.6rem 0;
+      padding: 0.9rem 1rem;
+      margin: 0.9rem 0;
+      font-size: 0.875rem;
+    }
+    .md-callout-tip {
+      background-color: color-mix(in srgb, var(--primary) 7%, var(--card));
+      border-left: 3px solid var(--primary);
+    }
+    .md-callout-important {
+      background-color: color-mix(in srgb, var(--primary) 10%, var(--card));
+      border-left: 3px solid var(--primary);
+    }
+    .md-callout-warning {
+      background-color: color-mix(in srgb, var(--warning) 9%, var(--card));
+      border-left: 3px solid var(--warning);
+    }
+    .md-callout-caution {
+      background-color: color-mix(in srgb, var(--error) 9%, var(--card));
+      border-left: 3px solid var(--error);
+    }
+    .md-callout-note {
+      background-color: var(--secondary);
+      border-left: 3px solid var(--muted-foreground);
+    }
+    .md-callout-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+    }
+    .md-table-wrap {
+      overflow-x: auto;
+      margin: 0.9rem 0;
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    .md-table th {
+      background-color: var(--secondary);
+      color: var(--foreground);
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .md-table td {
+      padding: 0.55rem 0.75rem;
+      border-top: 1px solid var(--card-border);
+      vertical-align: top;
+      color: var(--foreground);
+    }
+    .md-figure {
+      margin: 1rem 0;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background-color: var(--background);
+    }
+    .md-figure-img-wrap {
+      background-color: #ffffff;
+      padding: 0.75rem;
+      display: flex;
+      justify-content: center;
+    }
+    .md-figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.4rem;
+      display: block;
+    }
+    .md-figure figcaption {
+      padding: 0.6rem 0.9rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      border-top: 1px solid var(--card-border);
+    }
+    .md-mermaid-box {
+      margin: 1rem 0;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background-color: var(--background);
+      overflow-x: auto;
+    }
+    .md-mermaid-box .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+    .cite-link {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72em;
+      font-weight: 600;
+      line-height: 1;
+      padding: 0.14rem 0.3rem;
+      margin: 0 0.06rem;
+      border-radius: 0.25rem;
+      background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      text-decoration: none;
+      vertical-align: super;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .cite-link:hover {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .ref-item {
+      scroll-margin-top: 7rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.35rem;
+      transition: background-color 0.4s ease;
+    }
+    .ref-highlight {
+      background-color: color-mix(in srgb, var(--primary) 20%, transparent) !important;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 scroll-smooth">
@@ -91,9 +310,9 @@
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs">
               <span class="text-[var(--muted-foreground)]">Progression</span>
-              <span class="font-mono font-semibold tabular-nums text-[var(--foreground)]">2 / 555</span>
+              <span class="font-mono font-semibold tabular-nums text-[var(--foreground)]">14 / 555</span>
               <span class="text-[var(--muted-foreground)]">·</span>
-              <span class="font-medium text-[var(--primary)]">Semaine 1, Jour 2</span>
+              <span class="font-medium text-[var(--primary)]">Semaine 2, Jour 14</span>
             </div>
           </div>
         </div>
@@ -107,11 +326,11 @@
             File prioritaire (Pertinence)
           </button>
           <button onclick="openArticle()" id="tab-article" class="tab-btn tab-inactive px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1.5">
-            <span id="tab-article-label">Fiches Deep Research (2)</span>
+            <span id="tab-article-label">Fiches Deep Research (14)</span>
             <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
           </button>
           <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn tab-inactive px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer">
-            Quiz hebdomadaire (S1)
+            Quiz hebdomadaire (S1–S2)
           </button>
         </nav>
       </div>
@@ -136,10 +355,22 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="setFilter('all')" id="flt-all" class="flt-btn tab-active px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">Toutes</button>
-              <button onclick="setFilter('done')" id="flt-done" class="flt-btn tab-inactive px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">Synthétisées (2)</button>
+              <button onclick="setFilter('done')" id="flt-done" class="flt-btn tab-inactive px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">Synthétisées (14)</button>
               <button onclick="setFilter('queue')" id="flt-queue" class="flt-btn tab-inactive px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">File S1–S5</button>
               <button onclick="setFilter('new2024')" id="flt-new2024" class="flt-btn tab-inactive px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer">Nouvelles 2024</button>
             </div>
+          </div>
+
+          <!-- Reading Status Filter & Global Progress -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Statut de lecture :</span>
+              <button onclick="setTaxonomyReadFilter('all')" id="tax-rflt-all" class="tab-active px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Tous</button>
+              <button onclick="setTaxonomyReadFilter('unread')" id="tax-rflt-unread" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Non lu</button>
+              <button onclick="setTaxonomyReadFilter('reading')" id="tax-rflt-reading" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Lecture en cours</button>
+              <button onclick="setTaxonomyReadFilter('read')" id="tax-rflt-read" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Lu</button>
+            </div>
+            <div id="taxonomy-reading-summary" class="flex-1 lg:max-w-md"></div>
           </div>
 
           <!-- Compact KPI strip -->
@@ -154,11 +385,11 @@
             </div>
             <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
               <div class="text-[var(--muted-foreground)]">Fiches rédigées</div>
-              <div class="font-mono font-semibold text-sm text-[var(--success)]">2 fiches complètes (#001–#002)</div>
+              <div class="font-mono font-semibold text-sm text-[var(--success)]">14 fiches complètes (#001–#014)</div>
             </div>
             <div class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-              <div class="text-[var(--muted-foreground)]">Prochaine fiche (J3)</div>
-              <div class="font-medium text-sm text-[var(--primary)] truncate">SCID lié à l'X (IL2RG, Table I.1)</div>
+              <div class="text-[var(--muted-foreground)]">Prochaine fiche (J15)</div>
+              <div class="font-medium text-sm text-[var(--primary)] truncate">Syndrome VEXAS (UBA1, Table X.1)</div>
             </div>
           </div>
         </div>
@@ -169,7 +400,7 @@
 
       <!-- ==================== VIEW 2: PRIORITY QUEUE ==================== -->
       <section id="view-queue" class="hidden space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-semibold text-[var(--foreground)]">File de révision priorisée par pertinence clinique</h2>
@@ -177,7 +408,18 @@
                 Ordre indépendant de la numérotation IUIS : IEI historiques, prévalentes et à forte littérature en premier, jusqu'aux déficits ultrarares. Chaque semaine se conclut par un quiz (5 récentes + 5 rétrospectives).
               </p>
             </div>
-            <span class="badge-queue px-2.5 py-1 rounded-md text-xs font-medium">35 premières fiches planifiées (Semaines 1 à 5)</span>
+            <span class="badge-queue px-2.5 py-1 rounded-md text-xs font-medium">14 / 21 fiches S1–S3 synthétisées · Semaine 3 prête</span>
+          </div>
+
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Filtrer par lecture :</span>
+              <button onclick="setQueueReadFilter('all')" id="q-rflt-all" class="tab-active px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Tous</button>
+              <button onclick="setQueueReadFilter('unread')" id="q-rflt-unread" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Non lu</button>
+              <button onclick="setQueueReadFilter('reading')" id="q-rflt-reading" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Lecture en cours</button>
+              <button onclick="setQueueReadFilter('read')" id="q-rflt-read" class="tab-inactive px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer">Lu</button>
+            </div>
+            <div id="queue-reading-summary" class="flex-1 lg:max-w-md"></div>
           </div>
         </div>
 
@@ -186,18 +428,16 @@
 
       <!-- ==================== VIEW 3: ARTICLE VIEW (FICHES DEEP RESEARCH) ==================== -->
       <section id="view-article" class="hidden space-y-4">
-        <!-- Fiche Selector Bar -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] px-1">Fiches synthétisées :</span>
-            <button onclick="selectFiche('xla-btk')" id="btn-fiche-xla-btk" class="tab-inactive px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer border border-[var(--border)]">
-              #001 · XLA (BTK)
-            </button>
-            <button onclick="selectFiche('cvid')" id="btn-fiche-cvid" class="tab-active px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer border border-[var(--border)]">
-              #002 · DICV / CVID (Table III.2)
-            </button>
+        <!-- Fiche Selector Bar (14 fiches) + Active Reading Status Control -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Fiches synthétisées (14) :</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] hidden sm:inline">Format 11 blocs · Illustrations &amp; Algorithmes · Citations [N]</span>
+            </div>
+            <div id="fiche-reading-control" class="flex flex-wrap items-center gap-2"></div>
           </div>
-          <span class="text-xs font-mono text-[var(--muted-foreground)]">Format 11 blocs + 2 schémas SVG</span>
+          <div id="fiche-selector-bar" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <div id="fiche-xla-btk" class="hidden">
@@ -1077,6 +1317,9 @@
             </article>
           </div>
         </div><!-- /fiche-cvid -->
+
+        <!-- ==================== DYNAMIC MARKDOWN READER (#003–#014) ==================== -->
+        <div id="fiche-md-reader" class="hidden"></div>
       </section>
 
       <!-- ==================== VIEW 4: WEEKLY QUIZ ==================== -->
@@ -1143,7 +1386,7 @@
             code: "I.1",
             name: "T-B+ SCID (Déficit immunitaire combiné sévère)",
             entries: [
-              { id: "scid-il2rg", name: "Déficit en chaîne γ commune (SCID-X1 / CD132)", gene: "IL2RG", inh: "XL", omim: "300400", priority: 3, week: 1, status: "queue", summary: "SCID le plus fréquent (~40–50 % des SCID), phénotype T-B+NK-, urgence néonatale (TREC bas)." },
+              { id: "scid-il2rg", name: "Déficit en chaîne γ commune (SCID-X1 / CD132)", gene: "IL2RG", inh: "XL", omim: "300400", priority: 3, week: 1, status: "done", summary: "SCID le plus fréquent (~40–50 % des SCID), phénotype T-B+NK-, urgence néonatale (TREC bas)." },
               { id: "scid-jak3", name: "Déficit en JAK3", gene: "JAK3", inh: "AR", omim: "600802", priority: 26, week: 4, status: "queue", summary: "Phénocopie autosomique récessive du SCID-X1 (T-B+NK-)." },
               { id: "scid-il7r", name: "Déficit en IL-7Rα", gene: "IL7R", inh: "AR", omim: "608971", priority: 27, week: 4, status: "queue", summary: "SCID T-B+NK+ (cellules NK préservées)." },
               { id: "scid-cd3", name: "Déficits en CD3δ / CD3ε / CD3ζ", gene: "CD3D, CD3E, CD247", inh: "AR", omim: "615617", status: "pending", summary: "SCID T-B+NK+ avec absence de lymphocytes T γδ." }
@@ -1153,8 +1396,8 @@
             code: "I.2",
             name: "T-B- SCID",
             entries: [
-              { id: "scid-rag", name: "Déficit en RAG1 / RAG2 (SCID T-B-NK+ & Syndrome d'Omenn)", gene: "RAG1, RAG2", inh: "AR", omim: "179615", priority: 8, week: 2, status: "queue", summary: "Spectre allélique majeur : SCID typique T-B-NK+, syndrome d'Omenn, CID tardif avec granulomes/auto-immunité." },
-              { id: "scid-ada", name: "Déficit en adénosine désaminase (ADA-SCID)", gene: "ADA", inh: "AR", omim: "102700", priority: 11, week: 2, status: "queue", summary: "SCID T-B-NK- métabolique (accumulation dATP), protéinose alvéolaire, anomalies osseuses ; succès historique de la thérapie génique." },
+              { id: "scid-rag", name: "Déficit en RAG1 / RAG2 (SCID T-B-NK+ & Syndrome d'Omenn)", gene: "RAG1, RAG2", inh: "AR", omim: "179615", priority: 8, week: 2, status: "done", summary: "Spectre allélique majeur : SCID typique T-B-NK+, syndrome d'Omenn, CID tardif avec granulomes/auto-immunité." },
+              { id: "scid-ada", name: "Déficit en adénosine désaminase (ADA-SCID)", gene: "ADA", inh: "AR", omim: "102700", priority: 11, week: 2, status: "done", summary: "SCID T-B-NK- métabolique (accumulation dATP), protéinose alvéolaire, anomalies osseuses ; succès historique de la thérapie génique." },
               { id: "scid-artemis", name: "Déficit en Artémis (DCLRE1C)", gene: "DCLRE1C", inh: "AR", omim: "602450", priority: 28, week: 4, status: "queue", summary: "SCID T-B-NK+ avec radiosensibilité (défaut de réparation NHEJ)." },
               { id: "scid-nudcd3", name: "Déficit en NUDCD3", gene: "NUDCD3", inh: "AR", omim: "NA", isNew2024: true, status: "pending", summary: "Nouvelle entrée IUIS 2024 : séquestration nucléolaire de RAG1, syndrome d'Omenn et anomalie V(D)J." }
             ]
@@ -1163,9 +1406,9 @@
             code: "I.3",
             name: "Déficits immunitaires combinés (CID) généralement moins profonds que les SCID",
             entries: [
-              { id: "cid-cd40lg", name: "Déficit en CD40L (Syndrome d'hyper-IgM lié à l'X)", gene: "CD40LG", inh: "XL", omim: "308230", priority: 9, week: 2, status: "queue", summary: "Défaut de commutation isotypique + défaut cellulaire : PJP, Cryptosporidium, cholangite sclérosante, neutropénie." },
-              { id: "cid-dock8", name: "Déficit en DOCK8 (Hyper-IgE AR)", gene: "DOCK8", inh: "AR", omim: "243700", priority: 15, week: 3, status: "queue", summary: "Eczéma sévère, allergies alimentaires, infections virales cutanées extensives (HPV, HSV, molluscum), hyper-IgE, risque tumoral." },
-              { id: "cid-mhcii", name: "Déficit en CMH de classe II (Bare Lymphocyte Syndrome II)", gene: "CIITA, RFXANK, RFX5, RFXAP", inh: "AR", omim: "209920", priority: 22, week: 4, status: "queue", summary: "Lymphopénie CD4 sévère, défaut d'expression HLA-DR, infections respiratoires et digestives précoces." },
+              { id: "cid-cd40lg", name: "Déficit en CD40L (Syndrome d'hyper-IgM lié à l'X)", gene: "CD40LG", inh: "XL", omim: "308230", priority: 9, week: 2, status: "done", summary: "Défaut de commutation isotypique + défaut cellulaire : PJP, Cryptosporidium, cholangite sclérosante, neutropénie." },
+              { id: "cid-dock8", name: "Déficit en DOCK8 (Hyper-IgE AR)", gene: "DOCK8", inh: "AR", omim: "243700", priority: 22, week: 4, status: "queue", summary: "Eczéma sévère, allergies alimentaires, infections virales cutanées extensives (HPV, HSV, molluscum), hyper-IgE, risque tumoral." },
+              { id: "cid-mhcii", name: "Déficit en CMH de classe II (Bare Lymphocyte Syndrome II)", gene: "CIITA, RFXANK, RFX5, RFXAP", inh: "AR", omim: "209920", priority: 23, week: 4, status: "queue", summary: "Lymphopénie CD4 sévère, défaut d'expression HLA-DR, infections respiratoires et digestives précoces." },
               { id: "cid-irf4", name: "Déficit multimorphe en IRF4 (R95T)", gene: "IRF4", inh: "AD-neomorph", omim: "NA", isNew2024: true, status: "pending", summary: "Nouvelle entrée IUIS 2024 : agammaglobulinémie, PJP, CMV/EBV, mycobactéries." },
               { id: "cid-psmb10", name: "Syndrome d'Omenn associé à PSMB10", gene: "PSMB10", inh: "AD", omim: "620807", isNew2024: true, status: "pending", summary: "Nouvelle entrée IUIS 2024 : variants hétérozygotes sporadiques avec phénotype SCID/Omenn." }
             ]
@@ -1182,14 +1425,14 @@
             code: "II.1",
             name: "Déficits immunitaires avec thrombopénie congénitale",
             entries: [
-              { id: "was", name: "Syndrome de Wiskott-Aldrich (WAS)", gene: "WAS", inh: "XL", omim: "300392", priority: 6, week: 1, status: "queue", summary: "Triade microthrombopénie + eczéma + infections récidivantes ; auto-immunité, lymphome." }
+              { id: "was", name: "Syndrome de Wiskott-Aldrich (WAS)", gene: "WAS", inh: "XL", omim: "300392", priority: 6, week: 1, status: "done", summary: "Triade microthrombopénie + eczéma + infections récidivantes ; auto-immunité, lymphome." }
             ]
           },
           {
             code: "II.2",
             name: "Défauts de réparation de l'ADN",
             entries: [
-              { id: "at-atm", name: "Ataxie-télangiectasie", gene: "ATM", inh: "AR", omim: "607585", priority: 10, week: 2, status: "queue", summary: "Ataxie cérébelleuse progressive, télangiectasies oculaires, AFP élevée, radiosensibilité majeure, risque de lymphome." },
+              { id: "at-atm", name: "Ataxie-télangiectasie", gene: "ATM", inh: "AR", omim: "607585", priority: 10, week: 2, status: "done", summary: "Ataxie cérébelleuse progressive, télangiectasies oculaires, AFP élevée, radiosensibilité majeure, risque de lymphome." },
               { id: "nbs-nbn", name: "Syndrome de Nijmegen", gene: "NBN", inh: "AR", omim: "602667", priority: 29, week: 5, status: "queue", summary: "Microcéphalie, dysmorphie, radiosensibilité, forte prédisposition aux lymphomes." },
               { id: "rts-recql4", name: "Syndrome de Rothmund-Thomson", gene: "RECQL4", inh: "AR", omim: "268400", isNew2024: true, status: "pending", summary: "Nouvelle entrée IUIS 2024 : poïkilodermie, retard statural, risque d'ostéosarcome." }
             ]
@@ -1198,7 +1441,7 @@
             code: "II.3",
             name: "Défauts thymiques avec anomalies congénitales",
             entries: [
-              { id: "digeorge", name: "Syndrome de DiGeorge / Délétion 22q11.2", gene: "Del 22q11.2 (TBX1)", inh: "AD", omim: "602054", priority: 5, week: 1, status: "queue", summary: "Hypoplasie/aplasie thymique, cardiopathie conotroncale, hypoparathyroïdie, insuffisance vélopalatine." },
+              { id: "digeorge", name: "Syndrome de DiGeorge / Délétion 22q11.2", gene: "Del 22q11.2 (TBX1)", inh: "AD", omim: "602054", priority: 5, week: 1, status: "done", summary: "Hypoplasie/aplasie thymique, cardiopathie conotroncale, hypoparathyroïdie, insuffisance vélopalatine." },
               { id: "charge", name: "Syndrome CHARGE", gene: "CHD7", inh: "AD", omim: "608892", priority: 30, week: 5, status: "queue", summary: "Colobome, cardiopathie, atrésie des choanes, retard de croissance, anomalies auriculaires ; parfois SCID-like." }
             ]
           },
@@ -1206,7 +1449,7 @@
             code: "II.4–II.9",
             name: "Dysplasies immuno-osseuses, Hyper-IgE (HIES), dyskératose, métabolisme & autres",
             entries: [
-              { id: "hies-stat3", name: "Syndrome d'hyper-IgE autosomique dominant (Job / STAT3 LOF)", gene: "STAT3", inh: "AD DN", omim: "147060", priority: 7, week: 1, status: "queue", summary: "Abcès froids à S. aureus, pneumatocèles, candidose cutanéo-muqueuse, persistance des dents de lait, hyper-IgE, déficit Th17." },
+              { id: "hies-stat3", name: "Syndrome d'hyper-IgE autosomique dominant (Job / STAT3 LOF)", gene: "STAT3", inh: "AD DN", omim: "147060", priority: 7, week: 1, status: "done", summary: "Abcès froids à S. aureus, pneumatocèles, candidose cutanéo-muqueuse, persistance des dents de lait, hyper-IgE, déficit Th17." },
               { id: "chh-rmrp", name: "Hypoplasie cartilage-cheveux (CHH)", gene: "RMRP", inh: "AR", omim: "157660", priority: 31, week: 5, status: "queue", summary: "Nanisme micromélique, cheveux fins, déficit immunitaire variable (SCID à modéré), maladie de Hirschsprung." },
               { id: "stat6-gof", name: "Déficit STAT6 gain de fonction (STAT6-GOF)", gene: "STAT6", inh: "AD GOF", omim: "NA", isNew2024: true, status: "pending", summary: "Nouvelle entrée IUIS 2024 : allergie sévère précoce, dermatite atopique, hyperéosinophilie, hyper-IgE." }
             ]
@@ -1233,15 +1476,15 @@
             name: "Réduction sévère d'au moins 2 isotypes d'Ig avec B normaux ou bas (Phénotype DICV / CVID)",
             entries: [
               { id: "cvid", name: "Déficit immunitaire commun variable (DICV / CVID)", gene: "Polygénique / NFKB1, TACI, ICOS…", inh: "Variable", omim: "607594", priority: 2, week: 1, status: "done", summary: "IEI symptomatique la plus fréquente (~1/25 000). Infections sinopulmonaires, GLILD, auto-immunité, lymphoprolifération, lymphome." },
-              { id: "apds", name: "Syndrome PI3Kδ activé (APDS1 / APDS2)", gene: "PIK3CD, PIK3R1", inh: "AD GOF / LOF", omim: "615513", priority: 12, week: 2, status: "queue", summary: "Lymphoprolifération, bronchectasies, CMV/EBV, hyper-IgM variable ; thérapie ciblée par léniolisib." },
-              { id: "nfkb1", name: "Haploinsuffisance NFKB1", gene: "NFKB1", inh: "AD", omim: "616576", priority: 20, week: 3, status: "queue", summary: "Cause monogénique la plus fréquente de phénotype CVID chez l'adulte européen." }
+              { id: "apds", name: "Syndrome PI3Kδ activé (APDS1 / APDS2)", gene: "PIK3CD, PIK3R1", inh: "AD GOF / LOF", omim: "615513", priority: 12, week: 2, status: "done", summary: "Lymphoprolifération, bronchectasies, CMV/EBV, hyper-IgM variable ; thérapie ciblée par léniolisib." },
+              { id: "nfkb1", name: "Haploinsuffisance NFKB1", gene: "NFKB1", inh: "AD", omim: "616576", priority: 24, week: 4, status: "queue", summary: "Cause monogénique la plus fréquente de phénotype CVID chez l'adulte européen." }
             ]
           },
           {
             code: "III.3",
             name: "Déficits sélectifs en IgA, sous-classes d'IgG, défaut spécifique en Ac & hyper-IgM intrinsèques B",
             entries: [
-              { id: "sigad", name: "Déficit sélectif en IgA (SIgAD)", gene: "Inconnu / Polygénique", inh: "Variable", omim: "137100", priority: 13, week: 2, status: "queue", summary: "Déficit humoral le plus fréquent (1/500), souvent asymptomatique ; association maladie cœliaque, auto-immunité, réactions transfusionnelles." },
+              { id: "sigad", name: "Déficit sélectif en IgA (SIgAD)", gene: "Inconnu / Polygénique", inh: "Variable", omim: "137100", priority: 13, week: 2, status: "done", summary: "Déficit humoral le plus fréquent (1/500), souvent asymptomatique ; association maladie cœliaque, auto-immunité, réactions transfusionnelles." },
               { id: "aid-aicda", name: "Déficit en AID (Hyper-IgM de type 2)", gene: "AICDA", inh: "AR / AD", omim: "605258", priority: 25, week: 4, status: "queue", summary: "Défaut pur de commutation isotypique et d'hypermutation somatique ; hyperplasie lymphoïde géante, pas d'opportunistes T." }
             ]
           }
@@ -1257,7 +1500,7 @@
             code: "IV.1–IV.2",
             name: "Lymphohistiocytose hémophagocytaire familiale (FHL) & syndromes avec hypopigmentation",
             entries: [
-              { id: "fhl-prf1", name: "Lymphohistiocytose hémophagocytaire familiale (Perforine / FHL2)", gene: "PRF1", inh: "AR", omim: "603553", priority: 16, week: 3, status: "queue", summary: "Défaut de cytotoxicité NK/CD8, orage cytokinique fébrile, cytopénies, hyperferritinémie, hémophagocytose." },
+              { id: "fhl-prf1", name: "Lymphohistiocytose hémophagocytaire familiale (Perforine / FHL2)", gene: "PRF1", inh: "AR", omim: "603553", priority: 22, week: 4, status: "queue", summary: "Défaut de cytotoxicité NK/CD8, orage cytokinique fébrile, cytopénies, hyperferritinémie, hémophagocytose." },
               { id: "chs-lyst", name: "Syndrome de Chediak-Higashi", gene: "LYST", inh: "AR", omim: "214500", priority: 33, week: 5, status: "queue", summary: "Albinisme oculo-cutané partiel, granules géants intraleucocytaires, phase accélérée HLH." }
             ]
           },
@@ -1265,10 +1508,10 @@
             code: "IV.3–IV.7",
             name: "Tregopathies, Auto-immunité, ALPS, Susceptibilité EBV & Colites précoces",
             entries: [
-              { id: "ipex", name: "Syndrome IPEX (Déficit en FOXP3)", gene: "FOXP3", inh: "XL", omim: "304790", priority: 14, week: 2, status: "queue", summary: "Prototype des Tregopathies : entéropathie sévère néonatale, diabète de type 1 précoce, eczéma." },
+              { id: "ipex", name: "Syndrome IPEX (Déficit en FOXP3)", gene: "FOXP3", inh: "XL", omim: "304790", priority: 21, week: 3, status: "queue", summary: "Prototype des Tregopathies : entéropathie sévère néonatale, diabète de type 1 précoce, eczéma." },
               { id: "ctla4", name: "Haploinsuffisance CTLA-4 (CHAI) & Déficit en LRBA", gene: "CTLA4, LRBA", inh: "AD / AR", omim: "616100", priority: 17, week: 3, status: "queue", summary: "Cytopénies auto-immunes, entéropathie, infiltration lymphocytaire pulmonaire/cérébrale ; thérapie ciblée par abatacept." },
-              { id: "alps-fas", name: "Syndrome lymphoprolifératif auto-immun (ALPS-FAS)", gene: "FAS", inh: "AD / AR", omim: "601859", priority: 18, week: 3, status: "queue", summary: "Défaut d'apoptose lymphocytaire, lymphocytes T doubles négatifs (DNT αβ > 2,5 %), vitamine B12 élevée, cytopénies auto-immunes." },
-              { id: "apeced", name: "APECED / APS-1 (Déficit en AIRE)", gene: "AIRE", inh: "AR / AD", omim: "240300", priority: 19, week: 3, status: "queue", summary: "Candidose cutanéo-muqueuse chronique, hypoparathyroïdie, insuffisance surrénalienne ; auto-anticorps anti-IFN de type I." },
+              { id: "alps-fas", name: "Syndrome lymphoprolifératif auto-immun (ALPS-FAS)", gene: "FAS", inh: "AD / AR", omim: "601859", priority: 20, week: 3, status: "queue", summary: "Défaut d'apoptose lymphocytaire, lymphocytes T doubles négatifs (DNT αβ > 2,5 %), vitamine B12 élevée, cytopénies auto-immunes." },
+              { id: "apeced", name: "APECED / APS-1 (Déficit en AIRE)", gene: "AIRE", inh: "AR / AD", omim: "240300", priority: 24, week: 4, status: "queue", summary: "Candidose cutanéo-muqueuse chronique, hypoparathyroïdie, insuffisance surrénalienne ; auto-anticorps anti-IFN de type I." },
               { id: "xlp1", name: "Syndrome lymphoprolifératif lié à l'X (XLP1 / SAP)", gene: "SH2D1A", inh: "XL", omim: "308240", priority: 23, week: 4, status: "queue", summary: "Mononucléose infectieuse fulminante (HLH à EBV), lymphome B, hypogammaglobulinémie acquise." },
               { id: "tlr7-gof", name: "Lupus monogénique lié à TLR7 / UNC93B1 GOF", gene: "TLR7, UNC93B1", inh: "XL / AD GOF", omim: "NA", isNew2024: true, status: "pending", summary: "Nouvelles entrées IUIS 2024 : lupus érythémateux systémique précoce par hyperactivation TLR7." }
             ]
@@ -1285,14 +1528,14 @@
             code: "V.1",
             name: "Neutropénies congénitales",
             entries: [
-              { id: "scn-elane", name: "Neutropénie congénitale sévère / cyclique (ELANE)", gene: "ELANE", inh: "AD", omim: "202700", priority: 21, week: 3, status: "queue", summary: "Cause la plus fréquente de NCS ; blocage promyélocytaire, traitement par G-CSF, surveillance risque SMD/LAM." }
+              { id: "scn-elane", name: "Neutropénie congénitale sévère / cyclique (ELANE)", gene: "ELANE", inh: "AD", omim: "202700", priority: 25, week: 4, status: "queue", summary: "Cause la plus fréquente de NCS ; blocage promyélocytaire, traitement par G-CSF, surveillance risque SMD/LAM." }
             ]
           },
           {
             code: "V.2–V.4",
             name: "Défauts de motilité (LAD), de bactéricidie (CGD) et autres défauts myéloïdes",
             entries: [
-              { id: "cgd", name: "Granulomatose septique chronique (CGD)", gene: "CYBB (XL), NCF1, CYBA, NCF2, NCF4, CYBC1 (AR)", inh: "XL / AR", omim: "306400", priority: 4, week: 1, status: "queue", summary: "Défaut de la NADPH oxydase (test DHR123 négatif). Infections à germes catalase+ (S. aureus, Aspergillus, Burkholderia, Serratia) et granulomes/colite." },
+              { id: "cgd", name: "Granulomatose septique chronique (CGD)", gene: "CYBB (XL), NCF1, CYBA, NCF2, NCF4, CYBC1 (AR)", inh: "XL / AR", omim: "306400", priority: 4, week: 1, status: "done", summary: "Défaut de la NADPH oxydase (test DHR123 négatif). Infections à germes catalase+ (S. aureus, Aspergillus, Burkholderia, Serratia) et granulomes/colite." },
               { id: "lad1", name: "Déficit d'adhésion leucocytaire de type 1 (LAD-1)", gene: "ITGB2", inh: "AR", omim: "116920", priority: 24, week: 4, status: "queue", summary: "Retard de chute du cordon ombilical, hyperleucocytose majeure sans pus, parodontite sévère ; absence CD18." }
             ]
           }
@@ -1340,7 +1583,7 @@
             code: "VII.2–VII.3",
             name: "Défauts de l'inflammasome (FMF, CAPS, MKD) & maladies non liées à l'inflammasome",
             entries: [
-              { id: "fmf-mefv", name: "Fièvre méditerranéenne familiale (FMF)", gene: "MEFV", inh: "AR / AD", omim: "249100", priority: 14, week: 2, status: "queue", summary: "Maladie auto-inflammatoire monogénique la plus fréquente. Accès fébriles + sérites (péritonite, pleurésie), risque d'amylose AA, colchicine." },
+              { id: "fmf-mefv", name: "Fièvre méditerranéenne familiale (FMF)", gene: "MEFV", inh: "AR / AD", omim: "249100", priority: 14, week: 2, status: "done", summary: "Maladie auto-inflammatoire monogénique la plus fréquente. Accès fébriles + sérites (péritonite, pleurésie), risque d'amylose AA, colchicine." },
               { id: "caps-nlrp3", name: "Cryopyrinopathies (CAPS : FCAS, Muckle-Wells, CINCA/NOMID)", gene: "NLRP3", inh: "AD (ou somatique)", omim: "191900", status: "pending", summary: "Éruption urticarienne au froid, surdité neurosensorielle, méningite aseptique ; réponse spectaculaire aux anti-IL-1." },
               { id: "ha20", name: "Haploinsuffisance A20 (HA20)", gene: "TNFAIP3", inh: "AD", omim: "616744", status: "pending", summary: "Phénotype Behçet-like précoce (aphtose bipolaire, fièvres, arthrites, uvéite)." }
             ]
@@ -1407,7 +1650,7 @@
       }
     ];
 
-    // ==================== PRIORITY STUDY QUEUE (WEEKS 1-4) ====================
+    // ==================== PRIORITY STUDY QUEUE (WEEKS 1-3) ====================
     const PRIORITY_WEEKS = [
       {
         week: 1,
@@ -1415,24 +1658,24 @@
         items: [
           { day: "J1", id: "xla-btk", name: "Agammaglobulinémie liée à l'X (XLA)", gene: "BTK", table: "III.1", status: "done", reason: "1re IEI décrite (1952), prototype humoral pur" },
           { day: "J2", id: "cvid", name: "Déficit immunitaire commun variable (DICV / CVID)", gene: "Polygénique / NFKB1…", table: "III.2", status: "done", reason: "IEI symptomatique la plus fréquente en pratique" },
-          { day: "J3", id: "scid-il2rg", name: "SCID lié à l'X (Déficit en chaîne γc)", gene: "IL2RG", table: "I.1", status: "queue", reason: "SCID le plus fréquent, urgence néonatale (TREC)" },
-          { day: "J4", id: "cgd", name: "Granulomatose septique chronique (CGD)", gene: "CYBB / NCF1…", table: "V.3", status: "queue", reason: "Prototype phagocytaire, germes catalase+ & colite" },
-          { day: "J5", id: "digeorge", name: "Syndrome de DiGeorge (Del 22q11.2)", gene: "TBX1 / 22q11.2", table: "II.3", status: "queue", reason: "IEI syndromique la plus fréquente (1/4 000)" },
-          { day: "J6", id: "was", name: "Syndrome de Wiskott-Aldrich (WAS)", gene: "WAS", table: "II.1", status: "queue", reason: "Triade classique microthrombopénie-eczéma-infections" },
-          { day: "J7", id: "hies-stat3", name: "Hyper-IgE AD (Syndrome de Job)", gene: "STAT3 LOF", table: "II.5", status: "queue", reason: "Prototype axe Th17, pneumatocèles & abcès froids" }
+          { day: "J3", id: "scid-il2rg", name: "SCID lié à l'X (Déficit en chaîne γc)", gene: "IL2RG", table: "I.1", status: "done", reason: "SCID le plus fréquent, urgence néonatale (TREC)" },
+          { day: "J4", id: "cgd", name: "Granulomatose septique chronique (CGD)", gene: "CYBB / NCF1…", table: "V.3", status: "done", reason: "Prototype phagocytaire, germes catalase+ & colite" },
+          { day: "J5", id: "digeorge", name: "Syndrome de DiGeorge (Del 22q11.2)", gene: "TBX1 / 22q11.2", table: "II.3", status: "done", reason: "IEI syndromique la plus fréquente (1/4 000)" },
+          { day: "J6", id: "was", name: "Syndrome de Wiskott-Aldrich (WAS)", gene: "WAS", table: "II.1", status: "done", reason: "Triade classique microthrombopénie-eczéma-infections" },
+          { day: "J7", id: "hies-stat3", name: "Hyper-IgE AD (Syndrome de Job)", gene: "STAT3 LOF", table: "II.5", status: "done", reason: "Prototype axe Th17, pneumatocèles & abcès froids" }
         ]
       },
       {
         week: 2,
         theme: "Déficits combinés majeurs, dysrégulation & auto-inflammation princeps",
         items: [
-          { day: "J8", id: "scid-rag", name: "Déficits en RAG1/RAG2 (SCID T-B- & Omenn)", gene: "RAG1, RAG2", table: "I.2", status: "queue", reason: "Spectre allélique complet de SCID à auto-immunité" },
-          { day: "J9", id: "cid-cd40lg", name: "Syndrome d'hyper-IgM lié à l'X", gene: "CD40LG", table: "I.3", status: "queue", reason: "Coopération T-B, PJP, Cryptosporidium & cholangite" },
-          { day: "J10", id: "at-atm", name: "Ataxie-télangiectasie", gene: "ATM", table: "II.2", status: "queue", reason: "Prototype réparation ADN & radiosensibilité" },
-          { day: "J11", id: "scid-ada", name: "Déficit en ADA (ADA-SCID)", gene: "ADA", table: "I.2", status: "queue", reason: "SCID métabolique & succès de thérapie génique" },
-          { day: "J12", id: "apds", name: "Syndrome PI3Kδ activé (APDS1/2)", gene: "PIK3CD / PIK3R1", table: "III.2", status: "queue", reason: "Modèle de médecine de précision (léniolisib)" },
-          { day: "J13", id: "sigad", name: "Déficit sélectif en IgA (SIgAD)", gene: "Polygénique", table: "III.3", status: "queue", reason: "IEI la plus prévalente (1/500), pièges cliniques" },
-          { day: "J14", id: "fmf-mefv", name: "Fièvre méditerranéenne familiale (FMF)", gene: "MEFV", table: "VII.2", status: "queue", reason: "Maladie auto-inflammatoire monogénique #1" }
+          { day: "J8", id: "scid-rag", name: "Déficits en RAG1/RAG2 (SCID T-B- & Omenn)", gene: "RAG1, RAG2", table: "I.2", status: "done", reason: "Spectre allélique complet de SCID à auto-immunité" },
+          { day: "J9", id: "cid-cd40lg", name: "Syndrome d'hyper-IgM lié à l'X", gene: "CD40LG", table: "I.3", status: "done", reason: "Coopération T-B, PJP, Cryptosporidium & cholangite" },
+          { day: "J10", id: "at-atm", name: "Ataxie-télangiectasie", gene: "ATM", table: "II.2", status: "done", reason: "Prototype réparation ADN & radiosensibilité" },
+          { day: "J11", id: "scid-ada", name: "Déficit en ADA (ADA-SCID)", gene: "ADA", table: "I.2", status: "done", reason: "SCID métabolique & succès de thérapie génique" },
+          { day: "J12", id: "apds", name: "Syndrome PI3Kδ activé (APDS1/2)", gene: "PIK3CD / PIK3R1", table: "III.3", status: "done", reason: "Modèle de médecine de précision (léniolisib)" },
+          { day: "J13", id: "sigad", name: "Déficit sélectif en IgA (SIgAD)", gene: "Polygénique", table: "III.4", status: "done", reason: "IEI la plus prévalente (1/500), pièges cliniques" },
+          { day: "J14", id: "fmf-mefv", name: "Fièvre méditerranéenne familiale (FMF)", gene: "MEFV", table: "VII.1", status: "done", reason: "Maladie auto-inflammatoire monogénique #1" }
         ]
       },
       {
@@ -1564,10 +1807,182 @@
       }
     ];
 
-    // ==================== STATE & RENDERING ====================
+    // ==================== 14 SYNTHESIZED FICHES CATALOG ====================
+    const RAW_GITHUB_BASE = 'https://raw.githubusercontent.com/f-bm/atlas-iuis/main/';
+    const FICHES_CATALOG = [
+      { id: 'xla-btk',    num: '001', day: 'J1',  week: 1, shortLabel: 'XLA (BTK)',              name: "Agammaglobulinémie liée à l'X (XLA / Maladie de Bruton)", gene: 'BTK',                 table: 'III.1', inh: 'XL (LOF)',       omim: '300755', embedded: true,  mdPath: 'fiches/fiche_001_xla_btk.md' },
+      { id: 'cvid',       num: '002', day: 'J2',  week: 1, shortLabel: 'DICV / CVID',            name: 'Déficit immunitaire commun variable (DICV / CVID)',       gene: 'Polygénique / NFKB1', table: 'III.2', inh: 'Polygén. / AD',  omim: '607594', embedded: true,  mdPath: 'fiches/fiche_002_dicv_cvid.md' },
+      { id: 'scid-il2rg', num: '003', day: 'J3',  week: 1, shortLabel: 'SCID-X1 (IL2RG)',        name: "Déficit immunitaire combiné sévère lié à l'X (SCID-X1)",  gene: 'IL2RG',               table: 'I.1',   inh: 'XL',             omim: '300400', embedded: false, mdPath: 'fiches/fiche_003_il2rg.md' },
+      { id: 'cgd',        num: '004', day: 'J4',  week: 1, shortLabel: 'CGD (CYBB)',             name: 'Granulomatose septique chronique (CGD)',                  gene: 'CYBB / NCF1…',        table: 'V.3',   inh: 'XL / AR',        omim: '306400', embedded: false, mdPath: 'fiches/fiche_004_cybb.md' },
+      { id: 'digeorge',   num: '005', day: 'J5',  week: 1, shortLabel: 'DiGeorge (TBX1)',        name: 'Syndrome de DiGeorge / Délétion 22q11.2',                 gene: 'TBX1 / 22q11.2',      table: 'II.3',  inh: 'AD',             omim: '602054', embedded: false, mdPath: 'fiches/fiche_005_tbx1.md' },
+      { id: 'was',        num: '006', day: 'J6',  week: 1, shortLabel: 'WAS',                    name: 'Syndrome de Wiskott-Aldrich (WAS)',                       gene: 'WAS',                 table: 'II.1',  inh: 'XL',             omim: '300392', embedded: false, mdPath: 'fiches/fiche_006_was.md' },
+      { id: 'hies-stat3', num: '007', day: 'J7',  week: 1, shortLabel: 'Hyper-IgE (STAT3)',      name: "Syndrome d'hyper-IgE autosomique dominant (STAT3 LOF)",   gene: 'STAT3',               table: 'II.5',  inh: 'AD DN',          omim: '147060', embedded: false, mdPath: 'fiches/fiche_007_stat3.md' },
+      { id: 'scid-rag',   num: '008', day: 'J8',  week: 2, shortLabel: 'RAG1/RAG2',              name: "Déficit en RAG1 / RAG2 (SCID T-B-NK+ & Omenn)",           gene: 'RAG1, RAG2',          table: 'I.2',   inh: 'AR',             omim: '179615', embedded: false, mdPath: 'fiches/fiche_008_rag1.md' },
+      { id: 'cid-cd40lg', num: '009', day: 'J9',  week: 2, shortLabel: 'Hyper-IgM (CD40LG)',     name: "Syndrome d'hyper-IgM lié à l'X (CD40L)",                  gene: 'CD40LG',              table: 'I.3',   inh: 'XL',             omim: '308230', embedded: false, mdPath: 'fiches/fiche_009_cd40lg.md' },
+      { id: 'at-atm',     num: '010', day: 'J10', week: 2, shortLabel: 'Ataxie-Tél. (ATM)',      name: 'Ataxie-télangiectasie',                                   gene: 'ATM',                 table: 'II.2',  inh: 'AR',             omim: '607585', embedded: false, mdPath: 'fiches/fiche_010_atm.md' },
+      { id: 'scid-ada',   num: '011', day: 'J11', week: 2, shortLabel: 'ADA-SCID',               name: 'Déficit en adénosine désaminase (ADA-SCID)',              gene: 'ADA',                 table: 'I.2',   inh: 'AR',             omim: '102700', embedded: false, mdPath: 'fiches/fiche_011_ada.md' },
+      { id: 'apds',       num: '012', day: 'J12', week: 2, shortLabel: 'APDS1/2 (PIK3CD)',       name: 'Syndrome PI3Kδ activé (APDS1 / APDS2)',                   gene: 'PIK3CD, PIK3R1',      table: 'III.3', inh: 'AD GOF / LOF',   omim: '615513', embedded: false, mdPath: 'fiches/fiche_012_pik3cd.md' },
+      { id: 'sigad',      num: '013', day: 'J13', week: 2, shortLabel: 'Déficit IgA (SIgAD)',    name: 'Déficit sélectif en IgA (SIgAD)',                         gene: 'Polygénique',         table: 'III.4', inh: 'Variable',       omim: '137100', embedded: false, mdPath: 'fiches/fiche_013_polyg_nique.md' },
+      { id: 'fmf-mefv',   num: '014', day: 'J14', week: 2, shortLabel: 'FMF (MEFV)',             name: 'Fièvre méditerranéenne familiale (FMF)',                  gene: 'MEFV',                table: 'VII.1', inh: 'AR / AD',        omim: '249100', embedded: false, mdPath: 'fiches/fiche_014_mefv.md' }
+    ];
+    const FICHES_BY_ID = Object.fromEntries(FICHES_CATALOG.map(f => [f.id, f]));
+
+    // ==================== READING STATUS TRACKER (localStorage) ====================
+    const READING_STORAGE_KEY = 'atlas_iuis_reading_status_v1';
+    const READING_STATES = ['unread', 'reading', 'read'];
+    const READING_META = {
+      unread:  { label: 'Non lu',           short: 'Non lu',   badgeClass: 'read-badge-unread',  dotClass: 'read-dot-unread',  icon: '○' },
+      reading: { label: 'Lecture en cours', short: 'En cours', badgeClass: 'read-badge-reading', dotClass: 'read-dot-reading', icon: '◐' },
+      read:    { label: 'Lu',               short: 'Lu',       badgeClass: 'read-badge-read',    dotClass: 'read-dot-read',    icon: '●' }
+    };
+
+    function loadReadingStatus() {
+      try {
+        const raw = localStorage.getItem(READING_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    let readingStatusMap = loadReadingStatus();
+
+    function saveReadingStatus() {
+      try {
+        localStorage.setItem(READING_STORAGE_KEY, JSON.stringify(readingStatusMap));
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    function getReadingStatus(id) {
+      const s = readingStatusMap[id];
+      return READING_STATES.includes(s) ? s : 'unread';
+    }
+
+    function setReadingStatus(id, status) {
+      if (!READING_STATES.includes(status)) return;
+      if (status === 'unread') {
+        delete readingStatusMap[id];
+      } else {
+        readingStatusMap[id] = status;
+      }
+      saveReadingStatus();
+      refreshReadingUI();
+    }
+
+    function cycleReadingStatus(id, evt) {
+      if (evt) {
+        evt.stopPropagation();
+        evt.preventDefault();
+      }
+      const cur = getReadingStatus(id);
+      const next = READING_STATES[(READING_STATES.indexOf(cur) + 1) % READING_STATES.length];
+      setReadingStatus(id, next);
+    }
+
+    function renderReadingBadge(id) {
+      const st = getReadingStatus(id);
+      const meta = READING_META[st];
+      return `<button type="button" onclick="cycleReadingStatus('${id}', event)" title="Cliquer pour changer le statut de lecture (Non lu → Lecture en cours → Lu)" class="${meta.badgeClass} px-2 py-0.5 rounded text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition"><span>${meta.icon}</span><span>${meta.label}</span></button>`;
+    }
+
+    function computeReadingStats() {
+      let read = 0, reading = 0, unread = 0;
+      FICHES_CATALOG.forEach(f => {
+        const st = getReadingStatus(f.id);
+        if (st === 'read') read++;
+        else if (st === 'reading') reading++;
+        else unread++;
+      });
+      return { total: FICHES_CATALOG.length, read, reading, unread };
+    }
+
+    function renderReadingSummaryHtml() {
+      const s = computeReadingStats();
+      const pctRead = Math.round((s.read / s.total) * 100);
+      const pctReading = Math.round((s.reading / s.total) * 100);
+      return `
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--muted-foreground)]">Suivi lecture (${s.total} fiches) :</span>
+            <div class="flex items-center gap-2 font-mono">
+              <span class="text-[var(--success)] font-semibold">${s.read} Lu</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="text-[var(--warning)] font-semibold">${s.reading} En cours</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="text-[var(--muted-foreground)]">${s.unread} Non lu</span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden flex border border-[var(--card-border)]" role="progressbar" aria-valuenow="${pctRead}" aria-valuemin="0" aria-valuemax="100">
+            <div style="width:${pctRead}%; background-color: var(--success);" class="h-full transition-all duration-300" title="${s.read} Lu (${pctRead}%)"></div>
+            <div style="width:${pctReading}%; background-color: var(--warning);" class="h-full transition-all duration-300" title="${s.reading} En cours (${pctReading}%)"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFicheReadingControl(id) {
+      const container = document.getElementById('fiche-reading-control');
+      if (!container) return;
+      const cur = getReadingStatus(id);
+      container.innerHTML = `
+        <span class="text-xs text-[var(--muted-foreground)] font-medium">Statut de lecture :</span>
+        <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5" role="group" aria-label="Suivi de lecture de la fiche">
+          ${READING_STATES.map(st => {
+            const meta = READING_META[st];
+            const isActive = cur === st;
+            const cls = isActive
+              ? `${meta.badgeClass} font-semibold shadow-sm`
+              : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] border border-transparent';
+            return `<button type="button" onclick="setReadingStatus('${id}', '${st}')" class="${cls} px-2.5 py-1 rounded-md text-xs transition cursor-pointer inline-flex items-center gap-1"><span>${meta.icon}</span><span>${meta.label}</span></button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderFicheSelectorBar() {
+      const bar = document.getElementById('fiche-selector-bar');
+      if (!bar) return;
+      bar.innerHTML = FICHES_CATALOG.map(f => {
+        const isActive = f.id === currentFiche;
+        const st = getReadingStatus(f.id);
+        const dotCls = READING_META[st].dotClass;
+        const btnCls = isActive
+          ? 'tab-active border-[var(--primary)]'
+          : 'tab-inactive border-[var(--border)]';
+        return `
+          <button type="button" onclick="selectFiche('${f.id}')" id="btn-fiche-${f.id}" title="#${f.num} (${f.day}) — ${f.name} · Statut : ${READING_META[st].label}" class="${btnCls} px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer border inline-flex items-center gap-1.5">
+            <span class="read-dot ${dotCls}"></span>
+            <span class="font-mono opacity-80">#${f.num}</span>
+            <span>${f.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function refreshReadingUI() {
+      const summaryHtml = renderReadingSummaryHtml();
+      const taxSum = document.getElementById('taxonomy-reading-summary');
+      const qSum = document.getElementById('queue-reading-summary');
+      if (taxSum) taxSum.innerHTML = summaryHtml;
+      if (qSum) qSum.innerHTML = summaryHtml;
+      renderFicheSelectorBar();
+      renderFicheReadingControl(currentFiche);
+      renderTaxonomy();
+      renderQueue();
+    }
+
+    // ==================== STATE & NAVIGATION ====================
     let currentFilter = 'all';
+    let currentTaxonomyReadFilter = 'all';
+    let currentQueueReadFilter = 'all';
     let openTables = new Set(['III', 'I']);
     let quizAnswers = {};
+    let currentFiche = 'cvid';
+    const mdCache = {};
 
     function switchTab(tab) {
       ['taxonomy', 'queue', 'article', 'quiz'].forEach(t => {
@@ -1590,6 +2005,33 @@
         IUIS_TABLES.forEach(t => openTables.add(t.id));
       }
       renderTaxonomy();
+    }
+
+    function setTaxonomyReadFilter(flt) {
+      currentTaxonomyReadFilter = flt;
+      ['all', 'unread', 'reading', 'read'].forEach(f => {
+        const btn = document.getElementById('tax-rflt-' + f);
+        if (btn) {
+          btn.classList.toggle('tab-active', f === flt);
+          btn.classList.toggle('tab-inactive', f !== flt);
+        }
+      });
+      if (flt !== 'all') {
+        IUIS_TABLES.forEach(t => openTables.add(t.id));
+      }
+      renderTaxonomy();
+    }
+
+    function setQueueReadFilter(flt) {
+      currentQueueReadFilter = flt;
+      ['all', 'unread', 'reading', 'read'].forEach(f => {
+        const btn = document.getElementById('q-rflt-' + f);
+        if (btn) {
+          btn.classList.toggle('tab-active', f === flt);
+          btn.classList.toggle('tab-inactive', f !== flt);
+        }
+      });
+      renderQueue();
     }
 
     function toggleTable(id) {
@@ -1619,12 +2061,15 @@
       let html = '';
 
       IUIS_TABLES.forEach(tbl => {
-        // Filter entries
         const filteredSubs = tbl.subtables.map(sub => {
           const entries = sub.entries.filter(e => {
             if (currentFilter === 'done' && e.status !== 'done') return false;
             if (currentFilter === 'queue' && e.status !== 'queue' && e.status !== 'done') return false;
             if (currentFilter === 'new2024' && !e.isNew2024) return false;
+            if (currentTaxonomyReadFilter !== 'all') {
+              if (e.status !== 'done') return false;
+              if (getReadingStatus(e.id) !== currentTaxonomyReadFilter) return false;
+            }
             if (!q) return true;
             return (
               e.name.toLowerCase().includes(q) ||
@@ -1639,7 +2084,7 @@
 
         if (filteredSubs.length === 0) return;
 
-        const isOpen = q.length > 0 || openTables.has(tbl.id);
+        const isOpen = q.length > 0 || currentTaxonomyReadFilter !== 'all' || openTables.has(tbl.id);
         const doneCount = tbl.subtables.flatMap(s => s.entries).filter(e => e.status === 'done').length;
 
         html += `
@@ -1651,7 +2096,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0 text-xs">
                 <span class="font-mono px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${tbl.totalEntries} entrées IUIS</span>
-                ${doneCount > 0 ? `<span class="badge-done px-2 py-0.5 rounded font-mono font-medium">${doneCount} fiche</span>` : ''}
+                ${doneCount > 0 ? `<span class="badge-done px-2 py-0.5 rounded font-mono font-medium">${doneCount} ${doneCount > 1 ? 'fiches' : 'fiche'}</span>` : ''}
                 <span class="text-[var(--muted-foreground)] font-mono">${isOpen ? '−' : '+'}</span>
               </div>
             </button>
@@ -1668,7 +2113,10 @@
                         <div onclick="openEntry('${e.id}')" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] hover:border-[var(--primary)] transition cursor-pointer flex flex-col justify-between gap-2">
                           <div class="flex items-start justify-between gap-2">
                             <div class="font-medium text-xs sm:text-sm text-[var(--foreground)]">${e.name}</div>
-                            <div class="shrink-0 flex items-center gap-1">${statusBadge(e)}</div>
+                            <div class="shrink-0 flex flex-wrap items-center justify-end gap-1">
+                              ${statusBadge(e)}
+                              ${e.status === 'done' ? renderReadingBadge(e.id) : ''}
+                            </div>
                           </div>
                           <div class="text-xs text-[var(--muted-foreground)] line-clamp-2">${e.summary}</div>
                           <div class="flex items-center justify-between text-xs pt-1 border-t border-[var(--card-border)]">
@@ -1690,40 +2138,58 @@
       });
 
       if (!html) {
-        html = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">Aucune IEI ne correspond à votre recherche.</div>`;
+        html = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">Aucune IEI ne correspond aux filtres sélectionnés.</div>`;
       }
       container.innerHTML = html;
     }
 
     function renderQueue() {
       const container = document.getElementById('queue-container');
-      container.innerHTML = PRIORITY_WEEKS.map(w => `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
-          <div class="px-4 py-3 bg-[var(--secondary)] border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-semibold text-[var(--foreground)]">Semaine ${w.week} — ${w.theme}</div>
-            <span class="text-xs font-mono text-[var(--muted-foreground)]">7 fiches + Quiz (5 récentes + 5 rétrospectives)</span>
-          </div>
-          <div class="divide-y divide-[var(--card-border)]">
-            ${w.items.map(it => `
-              <div onclick="openEntry('${it.id}')" class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--background)] transition cursor-pointer">
-                <div class="flex items-start sm:items-center gap-3">
-                  <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)] shrink-0">${it.day}</span>
-                  <div>
-                    <div class="text-sm font-medium text-[var(--foreground)]">${it.name} <span class="font-mono italic text-xs text-[var(--muted-foreground)]">(${it.gene})</span></div>
-                    <div class="text-xs text-[var(--muted-foreground)]">${it.reason}</div>
+      let html = '';
+
+      PRIORITY_WEEKS.forEach(w => {
+        const filteredItems = w.items.filter(it => {
+          if (currentQueueReadFilter === 'all') return true;
+          if (it.status !== 'done') return false;
+          return getReadingStatus(it.id) === currentQueueReadFilter;
+        });
+        if (filteredItems.length === 0) return;
+
+        const doneInWeek = w.items.filter(it => it.status === 'done').length;
+        html += `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="px-4 py-3 bg-[var(--secondary)] border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-[var(--foreground)]">Semaine ${w.week} — ${w.theme}</div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">${doneInWeek}/7 synthétisées · Quiz (5 récentes + 5 rétrospectives)</span>
+            </div>
+            <div class="divide-y divide-[var(--card-border)]">
+              ${filteredItems.map(it => `
+                <div onclick="openEntry('${it.id}')" class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[var(--background)] transition cursor-pointer">
+                  <div class="flex items-start sm:items-center gap-3">
+                    <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)] shrink-0">${it.day}</span>
+                    <div>
+                      <div class="text-sm font-medium text-[var(--foreground)]">${it.name} <span class="font-mono italic text-xs text-[var(--muted-foreground)]">(${it.gene})</span></div>
+                      <div class="text-xs text-[var(--muted-foreground)]">${it.reason}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="font-mono text-xs text-[var(--muted-foreground)]">Table ${it.table}</span>
+                    ${it.status === 'done' ? renderReadingBadge(it.id) : ''}
+                    ${it.status === 'done'
+                      ? '<span class="badge-done px-2 py-0.5 rounded text-xs font-medium">Lire la fiche →</span>'
+                      : '<span class="badge-pending px-2 py-0.5 rounded text-xs">Planifiée</span>'}
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-mono text-xs text-[var(--muted-foreground)]">Table ${it.table}</span>
-                  ${it.status === 'done'
-                    ? '<span class="badge-done px-2 py-0.5 rounded text-xs font-medium">Lire la fiche →</span>'
-                    : '<span class="badge-pending px-2 py-0.5 rounded text-xs">Planifiée</span>'}
-                </div>
-              </div>
-            `).join('')}
+              `).join('')}
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      });
+
+      if (!html) {
+        html = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">Aucune fiche de la file ne correspond à ce statut de lecture.</div>`;
+      }
+      container.innerHTML = html;
     }
 
     function findEntryById(id) {
@@ -1737,19 +2203,452 @@
       return null;
     }
 
-    let currentFiche = 'cvid';
+    // ==================== DYNAMIC MARKDOWN READER (#003–#014) ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function slugifyHeading(text, idx) {
+      const base = text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return 'md-sec-' + (base || idx);
+    }
+
+    function expandCitationGroup(inner) {
+      const parts = inner.split(/\s*,\s*/);
+      return parts.map(part => {
+        const rangeMatch = part.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+        if (rangeMatch) {
+          const start = parseInt(rangeMatch[1], 10);
+          const end = parseInt(rangeMatch[2], 10);
+          return `<a href="#md-ref-${start}" onclick="jumpToRef(event, 'md-ref-${start}')" class="cite-link" title="Aller à la référence ${start}–${end}">[${start}–${end}]</a>`;
+        }
+        const num = parseInt(part, 10);
+        if (!Number.isNaN(num)) {
+          return `<a href="#md-ref-${num}" onclick="jumpToRef(event, 'md-ref-${num}')" class="cite-link" title="Aller à la référence ${num}">[${num}]</a>`;
+        }
+        return `[${part}]`;
+      }).join('');
+    }
+
+    function linkifyIdentifiers(html) {
+      let out = html;
+      out = out.replace(/\bPMID:\s*(\d{5,10})\b/g, '<a href="https://pubmed.ncbi.nlm.nih.gov/$1/" target="_blank" rel="noopener noreferrer">PMID: $1</a>');
+      out = out.replace(/\bPMCID:\s*(PMC\d{5,10})\b/g, '<a href="https://pmc.ncbi.nlm.nih.gov/articles/$1/" target="_blank" rel="noopener noreferrer">PMCID: $1</a>');
+      out = out.replace(/\bDOI:\s*(10\.\d{4,9}\/[^\s<,;)\]]+)/gi, '<a href="https://doi.org/$1" target="_blank" rel="noopener noreferrer">DOI: $1</a>');
+      out = out.replace(/\b(NCT\d{8})\b/g, '<a href="https://clinicaltrials.gov/study/$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      return out;
+    }
+
+    function formatInline(rawText, inBibliography) {
+      // Preserve explicit <br> tags from Markdown tables
+      const withBrToken = rawText.replace(/<br\s*\/?>/gi, '@@BR@@');
+      let s = escapeHtml(withBrToken);
+
+      // Protect inline code spans first
+      const codeSpans = [];
+      s = s.replace(/`([^`\n]+?)`/g, (_, code) => {
+        codeSpans.push(`<code>${code}</code>`);
+        return `@@CODE${codeSpans.length - 1}@@`;
+      });
+
+      // Markdown links [label](https://...)
+      s = s.replace(/\[([^\]]+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+      // Bold + Italic, Bold, Italic
+      s = s.replace(/\*\*\*([^*\n]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+      s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>');
+
+      // Clickable Vancouver numeric citations [1], [2, 3], [4-6] (outside bibliography)
+      if (!inBibliography) {
+        s = s.replace(/\[(\d+(?:\s*(?:,|–|-)\s*\d+)*)\]/g, (_, inner) => expandCitationGroup(inner));
+      } else {
+        s = linkifyIdentifiers(s);
+      }
+
+      // Restore code spans and <br>
+      s = s.replace(/@@CODE(\d+)@@/g, (_, idx) => codeSpans[parseInt(idx, 10)] || '');
+      s = s.replace(/@@BR@@/g, '<br/>');
+      return s;
+    }
+
+    function resolveImageSrc(src) {
+      if (/^https?:\/\//i.test(src)) return src;
+      return src.replace(/^\.?\//, '');
+    }
+
+    function parseMarkdownToFiche(mdText, fiche) {
+      const lines = mdText.replace(/\r\n/g, '\n').split('\n');
+      const toc = [];
+      const htmlParts = [];
+      let i = 0;
+      const n = lines.length;
+      let inBibSection = false;
+      let bibCounter = 0;
+      let titleText = fiche.name;
+
+      while (i < n) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^---+$/.test(trimmed)) {
+          htmlParts.push('<hr/>');
+          i++;
+          continue;
+        }
+
+        // Fenced code blocks (Mermaid or generic code)
+        if (trimmed.startsWith('```')) {
+          const lang = trimmed.slice(3).trim().toLowerCase();
+          const codeLines = [];
+          i++;
+          while (i < n && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          if (i < n) i++;
+          const codeContent = codeLines.join('\n').trim();
+          if (lang === 'mermaid') {
+            htmlParts.push(`
+              <div class="md-mermaid-box">
+                <div class="flex items-center justify-between gap-2 text-xs mb-2">
+                  <span class="font-semibold text-[var(--foreground)]">Diagramme — Algorithme / Schéma</span>
+                  <span class="font-mono text-[var(--muted-foreground)]">Mermaid</span>
+                </div>
+                <div class="mermaid">${escapeHtml(codeContent)}</div>
+              </div>
+            `);
+          } else {
+            htmlParts.push(`<pre class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] overflow-x-auto text-xs font-mono my-3"><code>${escapeHtml(codeContent)}</code></pre>`);
+          }
+          continue;
+        }
+
+        // Standalone Medical Illustration Image: ![alt](url)
+        const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMatch) {
+          const altRaw = imgMatch[1].trim();
+          const srcRaw = imgMatch[2].trim();
+          const primarySrc = resolveImageSrc(srcRaw);
+          const fallbackSrc = /^https?:\/\//i.test(srcRaw) ? srcRaw : (RAW_GITHUB_BASE + primarySrc);
+          htmlParts.push(`
+            <figure class="md-figure">
+              <div class="md-figure-img-wrap">
+                <img src="${escapeHtml(primarySrc)}" alt="${escapeHtml(altRaw)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${escapeHtml(fallbackSrc)}';}" />
+              </div>
+              ${altRaw ? `<figcaption>${formatInline(altRaw, false)}</figcaption>` : ''}
+            </figure>
+          `);
+          i++;
+          continue;
+        }
+
+        // Callouts / Blockquotes
+        if (trimmed.startsWith('>')) {
+          const qLines = [];
+          while (i < n && lines[i].trim().startsWith('>')) {
+            qLines.push(lines[i].trim().replace(/^>\s?/, ''));
+            i++;
+          }
+          let kind = 'note';
+          let label = 'Note';
+          if (qLines.length > 0 && /^\[!([A-Z]+)\]$/i.test(qLines[0].trim())) {
+            const tag = qLines.shift().trim().slice(2, -1).toUpperCase();
+            if (tag === 'TIP') { kind = 'tip'; label = 'Synthèse · TL;DR'; }
+            else if (tag === 'IMPORTANT') { kind = 'important'; label = 'Repère Atlas IUIS 2024'; }
+            else if (tag === 'WARNING') { kind = 'warning'; label = 'Attention'; }
+            else if (tag === 'CAUTION') { kind = 'caution'; label = 'Précaution critique'; }
+            else { kind = 'note'; label = 'Note'; }
+          }
+          const bodyHtml = qLines
+            .filter(l => l.trim() !== '')
+            .map(l => `<p class="mb-1.5 last:mb-0">${formatInline(l, false)}</p>`)
+            .join('');
+          htmlParts.push(`
+            <div class="md-callout md-callout-${kind}">
+              <div class="md-callout-title text-[var(--primary)]">${label}</div>
+              <div>${bodyHtml}</div>
+            </div>
+          `);
+          continue;
+        }
+
+        // Headings
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const level = hMatch[1].length;
+          const text = hMatch[2].trim();
+          if (level === 1) {
+            titleText = text.replace(/^Fiche\s*#\d+\s*[—-]\s*/i, '').trim() || fiche.name;
+          } else if (level === 2) {
+            const secId = slugifyHeading(text, toc.length + 1);
+            toc.push({ id: secId, label: text });
+            inBibSection = /^10\./.test(text) || /bibliographie|références/i.test(text);
+            if (inBibSection) bibCounter = 0;
+            htmlParts.push(`<h2 id="${secId}">${formatInline(text, false)}</h2>`);
+          } else if (level === 3) {
+            htmlParts.push(`<h3>${formatInline(text, false)}</h3>`);
+          } else {
+            htmlParts.push(`<h4>${formatInline(text, false)}</h4>`);
+          }
+          i++;
+          continue;
+        }
+
+        // Markdown Tables
+        if (trimmed.startsWith('|') && trimmed.includes('|', 1)) {
+          const tblLines = [];
+          while (i < n && lines[i].trim().startsWith('|')) {
+            tblLines.push(lines[i].trim());
+            i++;
+          }
+          const parsedRows = [];
+          let hasHeader = false;
+          tblLines.forEach((tl, idx) => {
+            const cells = tl.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+            if (cells.every(c => /^:?-{2,}:?$/.test(c) || c === '')) {
+              if (idx === 1) hasHeader = true;
+              return;
+            }
+            parsedRows.push(cells);
+          });
+          if (parsedRows.length > 0) {
+            let tableHtml = '<div class="md-table-wrap"><table class="md-table">';
+            if (hasHeader && parsedRows.length >= 1) {
+              const head = parsedRows.shift();
+              tableHtml += `<thead><tr>${head.map(c => `<th>${formatInline(c, false)}</th>`).join('')}</tr></thead>`;
+            }
+            tableHtml += `<tbody>${parsedRows.map(r => `<tr>${r.map(c => `<td>${formatInline(c, false)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+            tableHtml += '</table></div>';
+            htmlParts.push(tableHtml);
+          }
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*]\s+/.test(trimmed)) {
+          const items = [];
+          while (i < n && /^[-*]\s+/.test(lines[i].trim())) {
+            let itemText = lines[i].trim().replace(/^[-*]\s+/, '');
+            i++;
+            while (i < n && lines[i].trim() !== '' && !/^([-*]\s+|\d+\.\s+|#{1,4}\s+|```|\||>|---+$|!\[)/.test(lines[i].trim())) {
+              itemText += ' ' + lines[i].trim();
+              i++;
+            }
+            items.push(`<li>${formatInline(itemText, inBibSection)}</li>`);
+          }
+          htmlParts.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+
+        // Ordered list (with #md-ref-N anchors in Bibliography section)
+        if (/^\d+\.\s+/.test(trimmed)) {
+          const items = [];
+          while (i < n && /^\d+\.\s+/.test(lines[i].trim())) {
+            const m = lines[i].trim().match(/^(\d+)\.\s+(.*)$/);
+            const explicitNum = parseInt(m[1], 10);
+            let itemText = m[2];
+            i++;
+            while (i < n && lines[i].trim() !== '' && !/^([-*]\s+|\d+\.\s+|#{1,4}\s+|```|\||>|---+$|!\[)/.test(lines[i].trim())) {
+              itemText += ' ' + lines[i].trim();
+              i++;
+            }
+            if (inBibSection) {
+              bibCounter++;
+              const refNum = Number.isNaN(explicitNum) ? bibCounter : explicitNum;
+              items.push(`<li id="md-ref-${refNum}" class="ref-item text-xs text-[var(--muted-foreground)]">${formatInline(itemText, true)}</li>`);
+            } else {
+              items.push(`<li>${formatInline(itemText, false)}</li>`);
+            }
+          }
+          htmlParts.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (
+          i < n &&
+          lines[i].trim() !== '' &&
+          !/^(#{1,4}\s+|```|\||>|---+$|[-*]\s+|\d+\.\s+|!\[)/.test(lines[i].trim())
+        ) {
+          pLines.push(lines[i].trim());
+          i++;
+        }
+        if (pLines.length > 0) {
+          htmlParts.push(`<p>${formatInline(pLines.join(' '), inBibSection)}</p>`);
+        } else {
+          i++;
+        }
+      }
+
+      return { title: titleText, toc, bodyHtml: htmlParts.join('\n') };
+    }
+
+    function jumpToRef(evt, refId) {
+      if (evt) evt.preventDefault();
+      const target = document.getElementById(refId);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('ref-highlight');
+      void target.offsetWidth;
+      target.classList.add('ref-highlight');
+      setTimeout(() => target.classList.remove('ref-highlight'), 2200);
+    }
+
+    async function fetchFicheMarkdown(fiche) {
+      if (mdCache[fiche.id]) return mdCache[fiche.id];
+      const candidates = [fiche.mdPath, RAW_GITHUB_BASE + fiche.mdPath];
+      let lastErr = null;
+      for (const url of candidates) {
+        try {
+          const resp = await fetch(url, { cache: 'no-cache' });
+          if (resp.ok) {
+            const text = await resp.text();
+            if (text && text.trim().length > 100) {
+              mdCache[fiche.id] = text;
+              return text;
+            }
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error(`Impossible de charger ${fiche.mdPath}`);
+    }
+
+    async function renderMermaidIn(container) {
+      if (typeof window.mermaid === 'undefined') return;
+      const nodes = container.querySelectorAll('.mermaid');
+      if (!nodes.length) return;
+      try {
+        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'default',
+          securityLevel: 'loose'
+        });
+        await window.mermaid.run({ nodes });
+      } catch (e) {
+        // Fallback: keep raw mermaid definition visible if rendering fails
+      }
+    }
+
+    async function loadDynamicFiche(fiche) {
+      const container = document.getElementById('fiche-md-reader');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
+          <div class="text-sm font-medium text-[var(--foreground)]">Chargement de la Fiche #${fiche.num} — ${escapeHtml(fiche.name)}…</div>
+          <div class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(fiche.mdPath)}</div>
+        </div>
+      `;
+
+      try {
+        const mdText = await fetchFicheMarkdown(fiche);
+        if (currentFiche !== fiche.id) return; // User switched while loading
+        const parsed = parseMarkdownToFiche(mdText, fiche);
+        const rawUrl = RAW_GITHUB_BASE + fiche.mdPath;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Sticky Sidebar TOC -->
+            <aside class="lg:col-span-3 lg:sticky lg:top-28 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Sommaire — Fiche #${fiche.num}</div>
+              <ul class="space-y-1 text-xs max-h-[55vh] overflow-y-auto pr-1">
+                ${parsed.toc.map((item, idx) => `
+                  <li>
+                    <a href="#${item.id}" class="block py-1 px-2 rounded hover:bg-[var(--secondary)] ${idx === 0 ? 'text-[var(--foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                      ${escapeHtml(item.label)}
+                    </a>
+                  </li>
+                `).join('')}
+              </ul>
+              <div class="pt-3 border-t border-[var(--card-border)] space-y-1.5 text-xs">
+                <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Table IUIS</span><span class="font-medium">${escapeHtml(fiche.table)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Gène</span><span class="font-mono italic font-semibold text-right">${escapeHtml(fiche.gene)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Transmission</span><span class="font-mono">${escapeHtml(fiche.inh)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">OMIM</span><span class="font-mono">#${escapeHtml(fiche.omim)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">Calendrier</span><span class="font-mono text-[var(--primary)]">S${fiche.week} · ${fiche.day}</span></div>
+              </div>
+              <button onclick="switchTab('quiz')" class="w-full py-2 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90 transition">
+                Tester mes connaissances (Quiz)
+              </button>
+              <a href="${rawUrl}" target="_blank" rel="noopener noreferrer" class="block text-center text-[11px] font-mono text-[var(--muted-foreground)] hover:text-[var(--primary)] underline">
+                Source Markdown GitHub ↗
+              </a>
+            </aside>
+
+            <!-- Main Markdown Review Content -->
+            <article class="lg:col-span-9 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-7 space-y-4 leading-relaxed text-sm">
+              <div class="border-b border-[var(--card-border)] pb-4 space-y-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="badge-done px-2 py-0.5 rounded font-medium">Fiche #${fiche.num} · Deep Research</span>
+                  <span class="badge-queue px-2 py-0.5 rounded font-medium">Semaine ${fiche.week} · ${fiche.day}</span>
+                  <span class="badge-pending px-2 py-0.5 rounded font-mono">Table ${escapeHtml(fiche.table)}</span>
+                  <span class="badge-pending px-2 py-0.5 rounded font-mono">${escapeHtml(fiche.gene)} · ${escapeHtml(fiche.inh)}</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+                  ${escapeHtml(parsed.title)}
+                </h2>
+              </div>
+              <div class="md-prose">
+                ${parsed.bodyHtml}
+              </div>
+            </article>
+          </div>
+        `;
+
+        await renderMermaidIn(container);
+      } catch (err) {
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 space-y-3 text-sm">
+            <div class="font-semibold text-[var(--error)]">Erreur de chargement de la Fiche #${fiche.num}</div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Impossible de récupérer <code>${escapeHtml(fiche.mdPath)}</code> (ni en local ni via GitHub Raw). Vérifiez votre connexion réseau ou ouvrez directement le fichier source.
+            </p>
+            <div class="flex items-center gap-2">
+              <button onclick="selectFiche('${fiche.id}')" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">Réessayer</button>
+              <a href="${RAW_GITHUB_BASE + fiche.mdPath}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)]">Ouvrir sur GitHub ↗</a>
+            </div>
+          </div>
+        `;
+      }
+    }
 
     function selectFiche(id) {
-      currentFiche = id;
-      ['xla-btk', 'cvid'].forEach(f => {
-        const el = document.getElementById('fiche-' + f);
-        const btn = document.getElementById('btn-fiche-' + f);
-        if (el) el.classList.toggle('hidden', f !== id);
-        if (btn) {
-          btn.classList.toggle('tab-active', f === id);
-          btn.classList.toggle('tab-inactive', f !== id);
-        }
-      });
+      const fiche = FICHES_BY_ID[id] || FICHES_BY_ID['cvid'];
+      currentFiche = fiche.id;
+
+      const elXla = document.getElementById('fiche-xla-btk');
+      const elCvid = document.getElementById('fiche-cvid');
+      const elMd = document.getElementById('fiche-md-reader');
+
+      if (elXla) elXla.classList.toggle('hidden', fiche.id !== 'xla-btk');
+      if (elCvid) elCvid.classList.toggle('hidden', fiche.id !== 'cvid');
+      if (elMd) elMd.classList.toggle('hidden', fiche.embedded);
+
+      renderFicheSelectorBar();
+      renderFicheReadingControl(fiche.id);
+
+      if (!fiche.embedded) {
+        loadDynamicFiche(fiche);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1759,7 +2658,7 @@
     }
 
     function openEntry(id) {
-      if (id === 'xla-btk' || id === 'cvid') {
+      if (FICHES_BY_ID[id]) {
         openArticle(id);
         return;
       }
@@ -1829,8 +2728,7 @@
     });
 
     // Initial render
-    renderTaxonomy();
-    renderQueue();
+    refreshReadingUI();
     renderQuiz();
     openArticle('cvid');
   </script>
